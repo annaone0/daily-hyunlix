@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="2026 辰菲聖誕應援展一番賞。94 抽、A 至 H 賞、Last One 加碼，以及現場抽獎紀錄與備份。">
+  <meta name="description" content="歡迎參加 2026 辰菲聖誕一番賞！100 元一抽，A 至 H 賞與 Last One 加碼，讓聖誕好運來到你手裡。">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#07091a">
   <meta name="format-detection" content="telephone=no">
-  <title>2026 辰菲聖誕應援展 一番賞</title>
+  <title>辰菲聖誕一番賞｜參加者抽獎</title>
   <style>@font-face { font-family: IchibanSans; src: url(./assets/font-1.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: IchibanSans; src: url(./assets/font-2.woff2) format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: IchibanSerif; src: url(./assets/font-3.woff2) format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }/* 2026 辰菲聖誕應援展 一番賞 */
@@ -1239,8 +1239,66 @@ footer.foot { height: auto; min-height: 40px; display: flex; align-items: center
   .tier-card { padding: 8px 6px; }
 }
 </style>
+<style>
+/* 參加者抽獎畫面 */
+body[data-view="participant"] { --draw-w: 340px; }
+.participant-eyebrow { margin: 0 0 3px; color: var(--gold); font-size: 14px; letter-spacing: .12em; }
+.participant-tagline { margin: 2px 0 0; color: var(--muted); font-size: 16px; line-height: 1.5; }
+body[data-view="participant"] #main-title { font-size: clamp(23px, 3.2vw, 36px); padding: 3px 6px; letter-spacing: .06em; }
+body[data-view="participant"] .char-globe { --s: 94px; }
+body[data-view="participant"] .draw-panel { padding: 18px; gap: 12px; border-color: rgba(232,197,106,.7); background: linear-gradient(155deg,rgba(70,24,39,.7),rgba(10,14,32,.94) 55%); }
+.draw-intro { text-align: center; }
+.draw-intro h2 { margin: 0 0 8px; font-family: IchibanSerif,serif; color: var(--gold-hi); font-size: 22px; line-height: 1.45; }
+.draw-price-tag { display: inline-block; border: 1px solid rgba(232,197,106,.5); border-radius: 999px; padding: 5px 14px; color: var(--gold-hi); background: rgba(232,197,106,.07); font-size: 15px; }
+body[data-view="participant"] .remain-total strong { font-size: clamp(38px,5.5vh,54px); }
+.draw-guidance { margin: 0; padding-top: 2px; color: var(--muted); font-size: 14px; line-height: 1.65; text-align: center; }
+.draw-guidance strong { color: var(--gold-hi); font-weight: 500; }
+#draw-count-label { color: var(--muted); font-size: 14px; letter-spacing: .04em; }
+.prize-panel { display: grid; grid-template-rows: auto minmax(0,1fr); min-width: 0; min-height: 0; }
+.prize-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding: 2px 4px 10px; }
+.prize-heading h2 { margin: 0; color: var(--gold-hi); font-size: 20px; font-family: IchibanSerif,serif; font-weight: 700; letter-spacing: .08em; }
+.prize-heading p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+body[data-view="participant"] #storage-notice { text-align: center; }
+body[data-view="participant"] #storage-notice:empty { display: none; }
+body[data-view="participant"] .foot { font-size: 14px; padding-top: 8px; color: var(--muted); }
+@media (orientation: portrait) {
+  body[data-view="participant"] .draw-panel { grid-template-areas: "intro intro" "remain remain" "nick step" "price price" "draw draw" "guidance guidance" "notice notice"; }
+  .draw-intro { grid-area: intro; }
+  .draw-guidance { grid-area: guidance; }
+}
+@media (max-width: 760px) {
+  html:has(body[data-view="participant"]),body[data-view="participant"] { height: auto; min-height: 100%; overflow-y: auto; overscroll-behavior-y: auto; }
+  body[data-view="participant"] .app { height: auto; min-height: 100dvh; overflow: hidden; grid-template-rows: auto 1fr auto; padding-top: calc(12px + var(--safe-t)); }
+  body[data-view="participant"] header.top { gap: 6px; min-height: 96px; }
+  body[data-view="participant"] .char-globe { --s: 64px; }
+  .participant-eyebrow { font-size: 14px; letter-spacing: .04em; }
+  .participant-tagline { font-size: 14px; }
+  body[data-view="participant"] #main-title { font-size: clamp(21px,5.6vw,30px); letter-spacing: .02em; }
+  body[data-view="participant"] .main { grid-template-columns: 1fr; grid-template-rows: auto auto; gap: 22px; margin-top: 12px; }
+  body[data-view="participant"] .draw-panel { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "intro intro" "remain remain" "nick step" "price price" "draw draw" "guidance guidance" "notice notice"; padding: 16px; gap: 10px 12px; overflow: visible; }
+  .draw-intro { grid-area: intro; }
+  .draw-intro h2 { margin-bottom: 7px; font-size: 21px; }
+  body[data-view="participant"] .remain-total { grid-area: remain; font-size: 14px; }
+  body[data-view="participant"] .remain-total strong { display: inline; font-size: 30px; margin-left: 7px; }
+  body[data-view="participant"] .field { grid-area: nick; }
+  body[data-view="participant"] .step-wrap { grid-area: step; }
+  body[data-view="participant"] .price { grid-area: price; }
+  body[data-view="participant"] .btn-draw { grid-area: draw; height: 66px; font-size: 28px; }
+  .draw-guidance { grid-area: guidance; }
+  body[data-view="participant"] #storage-notice { grid-area: notice; }
+  body[data-view="participant"] .prize-panel { display: block; }
+  body[data-view="participant"] .board { grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-rows: minmax(228px,auto); overflow: visible; }
+  .prize-heading { display: block; padding-bottom: 14px; text-align: center; }
+  .prize-heading p { margin-top: 5px; }
+  body[data-view="participant"] .item-row { flex-basis: 100%; }
+}
+@media (max-width: 380px) {
+  body[data-view="participant"] .char-globe { --s: 48px; }
+  body[data-view="participant"] .draw-panel { padding: 14px 10px; gap: 10px 8px; }
+}
+</style>
 </head>
-<body>
+<body data-view="participant">
   <div class="app" id="app">
     <div class="bokeh-layer" id="bokeh" aria-hidden="true"></div>
     <canvas class="snow-layer" id="snow" aria-hidden="true"></canvas>
@@ -1249,36 +1307,43 @@ footer.foot { height: auto; min-height: 40px; display: flex; align-items: center
     <header class="top">
       <div id="globe-hyunjin" class="char-globe"></div>
       <div class="title-block">
-        <h1 id="main-title">2026 辰菲聖誕應援展<span class="sub">一番賞</span></h1>
+        <p class="participant-eyebrow">2026 辰菲聖誕應援展</p>
+        <h1 id="main-title">辰菲聖誕一番賞</h1>
+        <p class="participant-tagline">把聖誕好運，抽回家。</p>
         <div class="proxy-banner" id="proxy-banner" hidden>目前為代抽模式</div>
       </div>
       <div id="globe-felix" class="char-globe"></div>
     </header>
 
     <div class="main">
-      <section class="draw-panel" aria-label="抽獎">
+      <section class="draw-panel" aria-labelledby="draw-heading">
+        <div class="draw-intro"><h2 id="draw-heading">準備迎接你的聖誕驚喜</h2><span class="draw-price-tag">100 元一抽 · 每抽都有獎</span></div>
         <div class="remain-total">剩餘籤數<strong><span id="remain-n">94</span><span>／94 抽</span></strong></div>
         <div class="field">
-          <label for="nick">暱稱（選填）</label>
-          <input id="nick" type="text" maxlength="20" placeholder="例如：小美" autocomplete="off" enterkeyhint="done">
+          <label for="nick">你的暱稱（選填）</label>
+          <input id="nick" type="text" maxlength="20" placeholder="想怎麼稱呼你？" autocomplete="off" enterkeyhint="done">
         </div>
         <div class="step-wrap">
-          <div class="field"><label>抽數（1～10）</label></div>
-          <div class="stepper">
+          <div class="field"><span id="draw-count-label">抽數（1～10 次）</span></div>
+          <div class="stepper" role="group" aria-labelledby="draw-count-label">
             <button type="button" id="btn-minus" aria-label="減少抽數">−</button>
-            <div class="n" id="draw-count">1</div>
+            <output class="n" id="draw-count" aria-live="polite" aria-label="已選抽數">1</output>
             <button type="button" id="btn-plus" aria-label="增加抽數">＋</button>
           </div>
         </div>
-        <div class="price">應付 <b id="price-n">100</b> 元</div>
-        <button type="button" class="btn-draw" id="btn-draw">抽 獎</button>
-        <p id="storage-notice" role="status">現場請固定使用同一台裝置；抽獎紀錄保存在此瀏覽器，請定期匯出備份。</p>
+        <div class="price">本次抽獎 <b id="price-n">100</b> 元</div>
+        <button type="button" class="btn-draw" id="btn-draw" aria-describedby="draw-guidance">開始抽獎</button>
+        <p class="draw-guidance" id="draw-guidance">請先向工作人員確認付款與抽數。<br><strong>按下按鈕後將正式開獎。</strong></p>
+        <p id="storage-notice" role="status"></p>
       </section>
 
-      <section class="board" id="board" aria-label="剩餘數量表"></section>
+      <section class="prize-panel" aria-labelledby="prizes-heading">
+        <div class="prize-heading"><h2 id="prizes-heading">聖誕獎池</h2><p>A–H 賞等你帶回家 · 最後一籤加碼 Last One</p></div>
+        <div class="board" id="board" aria-label="獎品與剩餘籤數"></div>
+      </section>
     </div>
 
-    <footer class="foot"><span>12/19–20　台北・愛豆咖啡　·　100 元一抽</span><button type="button" class="admin-entry" id="btn-open-admin">工作人員後台</button></footer>
+    <footer class="foot"><span>12/19–20　台北・愛豆咖啡</span><span>祝你抽中心儀的聖誕禮物</span></footer>
   </div>
 
   <div class="overlay" id="reveal-overlay" role="dialog" aria-modal="true" aria-label="開獎結果" tabindex="-1">
@@ -1340,96 +1405,6 @@ footer.foot { height: auto; min-height: 40px; display: flex; align-items: center
     </div>
   </div>
 
-  <div class="overlay" id="pin-overlay" role="dialog" aria-modal="true" aria-label="後台密碼" tabindex="-1">
-    <div class="pin-box">
-      <h3>後台解鎖</h3>
-      <div class="pin-dots" id="pin-dots"><span></span><span></span><span></span><span></span></div>
-      <div class="pin-error" id="pin-error"></div>
-      <div class="pin-pad" id="pin-pad">
-        <button type="button" data-k="1">1</button>
-        <button type="button" data-k="2">2</button>
-        <button type="button" data-k="3">3</button>
-        <button type="button" data-k="4">4</button>
-        <button type="button" data-k="5">5</button>
-        <button type="button" data-k="6">6</button>
-        <button type="button" data-k="7">7</button>
-        <button type="button" data-k="8">8</button>
-        <button type="button" data-k="9">9</button>
-        <button type="button" data-k="C">清除</button>
-        <button type="button" data-k="0">0</button>
-        <button type="button" data-k="B">刪除</button>
-      </div>
-      <div class="row-btns" style="justify-content:center">
-        <button type="button" class="btn-ghost" id="btn-pin-close">關閉</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="overlay" id="admin-overlay" role="dialog" aria-modal="true" aria-label="抽獎管理後台" tabindex="-1">
-    <div class="admin-box">
-      <h3>抽獎後台</h3>
-      <div class="admin-tabs">
-        <button type="button" data-tab="stats" class="on">統計</button>
-        <button type="button" data-tab="hist">抽獎紀錄</button>
-        <button type="button" data-tab="inv">庫存調整</button>
-        <button type="button" data-tab="set">設定</button>
-      </div>
-
-      <div class="admin-pane on" id="pane-stats">
-        <div class="kv"><span>已售出抽數</span><b id="stat-sold">0</b></div>
-        <div class="kv"><span>剩餘普通籤</span><b id="stat-left">94</b></div>
-        <div class="kv"><span>營業額（元）</span><b id="stat-rev">0</b></div>
-        <div class="kv"><span>Last One賞</span><b id="stat-lastone">尚未開出</b></div>
-        <div class="kv"><span>代抽模式</span><b id="stat-proxy">關閉</b></div>
-        <div class="row-btns">
-          <button type="button" class="btn-ghost" id="btn-undo">復原上一筆</button>
-          <button type="button" class="btn-ghost danger" id="btn-reset">重置全部</button>
-        </div>
-      </div>
-
-      <div class="admin-pane" id="pane-hist">
-        <div class="row-btns">
-          <button type="button" class="btn-solid" id="btn-csv">匯出 CSV</button>
-        </div>
-        <div style="overflow:auto;max-height:52vh;margin-top:8px">
-          <table class="hist-table">
-            <thead>
-              <tr><th>時間</th><th>暱稱</th><th>賞級</th><th>品項</th><th>抽獎方式</th></tr>
-            </thead>
-            <tbody id="hist-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="admin-pane" id="pane-inv">
-        <p style="color:#c9c0ae;font-size:13px;margin:0 0 8px">只能在原本數量範圍內調整。若抽錯了，請優先用「復原上一筆」。</p>
-        <div id="inv-list"></div>
-      </div>
-
-      <div class="admin-pane" id="pane-set">
-        <div class="toggle">
-          <div>代抽模式<div style="font-size:12px;color:#c9c0ae">開啟後，抽獎會標記為代抽，方便錄影預抽</div></div>
-          <button type="button" class="switch" id="toggle-proxy" aria-label="切換代抽模式"><i></i></button>
-        </div>
-        <div class="row-btns">
-          <button type="button" class="btn-ghost" id="btn-backup">匯出備份</button>
-          <button type="button" class="btn-ghost" id="btn-import">匯入備份</button>
-          <input id="file-import" type="file" accept="application/json" hidden>
-        </div>
-        <h3 style="margin-top:18px;font-size:16px">變更後台密碼</h3>
-        <p id="pin-now-hint" style="color:#c9c0ae;font-size:13px"></p>
-        <div class="field"><label>目前密碼</label><input id="pin-old" type="password" inputmode="numeric" maxlength="8"></div>
-        <div class="field"><label>新密碼（4～8 位數字）</label><input id="pin-new" type="password" inputmode="numeric" maxlength="8"></div>
-        <div class="field"><label>再輸入一次新密碼</label><input id="pin-new2" type="password" inputmode="numeric" maxlength="8"></div>
-        <div class="row-btns"><button type="button" class="btn-solid" id="btn-pin-save">儲存新密碼</button></div>
-      </div>
-
-      <div class="row-btns" style="justify-content:center;margin-top:16px">
-        <button type="button" class="btn-solid" id="btn-admin-close">關閉後台</button>
-      </div>
-    </div>
-  </div>
-
   <div class="overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
     <div class="modal-box">
       <h3 id="modal-title">請確認</h3>
@@ -1445,6 +1420,6 @@ footer.foot { height: auto; min-height: 40px; display: flex; align-items: center
   <div class="toast" id="toast" role="status"></div>
 
   <script src="./assets.js"></script>
-  <script src="./app.js"></script>
+  <script src="./app.js?v=20261203-front"></script>
 </body>
 </html>

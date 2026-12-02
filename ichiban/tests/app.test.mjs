@@ -5,15 +5,20 @@ import { webcrypto } from 'node:crypto';
 import vm from 'node:vm';
 
 const source = await readFile(new URL('../app.js', import.meta.url), 'utf8');
+const participantHtml = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const adminHtml = await readFile(new URL('../admin.html', import.meta.url), 'utf8');
 const footer = /  if \(document\.readyState === "loading"\)[\s\S]*?\n\}\)\(\);/;
 assert.match(source, footer, 'test instrumentation must replace only the startup footer');
 const instrumented = source.replace(footer, `  globalThis.__test = {
     defaultState, validateState, save, load, startDraw, csvCell, renderHist,
     importBackup, changePin, undoLast, resetAll, bind, acquireStorageLock,
-    canMutate, renderInv, renderTotals, ITEMS, LAST_ONE, STORAGE_KEY,
+    canMutate, renderInv, renderTotals, init, openPin, pinPress, openAdmin,
+    exportCsv, exportBackup, ITEMS, LAST_ONE, STORAGE_KEY,
     getState: () => JSON.parse(JSON.stringify(state)),
     setState: value => { state = value; },
     setAccess: (ready, failed = false) => { storageReady = ready; storageFailed = failed; },
+    setAdminUnlocked: value => { adminUnlocked = !!value; },
+    isAdminUnlocked: () => adminUnlocked,
     getSaved: () => lastSavedRaw
   };
 })();`);
@@ -32,21 +37,24 @@ function classList() {
   };
 }
 
-function createElement(id = '') {
+function createElement(id = '', register = () => {}) {
   const listeners = new Map();
   let html = '';
   let miniButtons;
   const element = {
     id, value: '', textContent: id === 'draw-count' ? '1' : '',
     disabled: false, hidden: true, dataset: {}, style: {},
-    classList: classList(), children: [], onclick: null,
+    classList: classList(), children: [], onclick: null, listeners,
     addEventListener(name, callback) { listeners.set(name, callback); },
     removeEventListener(name) { listeners.delete(name); },
     setAttribute(name, value) { this[name] = String(value); },
     getAttribute(name) { return this[name]; },
     appendChild(child) { this.children.push(child); },
-    focus() {}, remove() {}, click() { return this.onclick?.({ target: this }); },
+    focus() {}, remove() {}, click() { if (!this.disabled) return this.onclick?.({ target: this }); },
     contains() { return false; },
+    getContext() {
+      return Object.fromEntries(['clearRect', 'beginPath', 'arc', 'fill', 'save', 'restore', 'translate', 'rotate', 'fillRect'].map(name => [name, () => {}]));
+    },
     querySelector() { return null; },
     querySelectorAll(selector) {
       if (selector !== '.mini-btn') return [];
@@ -66,28 +74,62 @@ function createElement(id = '') {
     },
   };
   Object.defineProperty(element, 'innerHTML', {
-    get() { return html; }, set(value) { html = String(value); miniButtons = undefined; },
+    get() { return html; }, set(value) {
+      html = String(value); miniButtons = undefined;
+      for (const match of html.matchAll(/\bid="([^"]+)"/g)) register(match[1]);
+    },
   });
   return element;
 }
 
 function harness(options = {}) {
+  const view = options.view || 'admin';
+  const fixture = view === 'participant' ? participantHtml : adminHtml;
   const elements = new Map();
-  const element = selector => {
-    if (!elements.has(selector)) elements.set(selector, createElement(selector.replace(/^#/, '')));
+  const register = id => {
+    const selector = `#${id}`;
+    if (!elements.has(selector)) elements.set(selector, createElement(id, register));
     return elements.get(selector);
   };
+  for (const match of fixture.matchAll(/<([a-z][\w-]*)\b([^>]*\bid="([^"]+)"[^>]*)>/gi)) {
+    const el = register(match[3]);
+    el.tagName = match[1].toUpperCase();
+    const attrs = match[2];
+    el.disabled = /(?:^|\s)disabled(?:\s|=|$)/.test(attrs);
+    el.hidden = /(?:^|\s)hidden(?:\s|=|$)/.test(attrs);
+    const classes = attrs.match(/\bclass="([^"]+)"/);
+    if (classes) el.classList.add(...classes[1].split(/\s+/));
+  }
+  // Missing IDs deliberately return null, matching a real separated page.
+  const element = selector => elements.get(selector) || null;
+  const buttonsFrom = content => [...content.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(match => {
+    const button = createElement();
+    button.tagName = 'BUTTON';
+    button.textContent = match[2];
+    for (const attr of match[1].matchAll(/data-([\w-]+)="([^"]*)"/g)) button.dataset[attr[1]] = attr[2];
+    return button;
+  });
+  const pinButtons = buttonsFrom(fixture.match(/<div\b[^>]*\bid="pin-pad"[^>]*>([\s\S]*?)<\/div>/)?.[1] || '');
+  const tabButtons = buttonsFrom(fixture.match(/<div\b[^>]*\bclass="admin-tabs"[^>]*>([\s\S]*?)<\/div>/)?.[1] || '');
+  const documentEvents = new Map();
   const document = {
     readyState: 'loading', body: createElement('body'),
     querySelector: element,
     querySelectorAll(selector) {
-      if (selector === 'button, input' || selector === 'button, input, select, textarea') return [...elements.values()];
+      if (selector.includes(',')) return [...new Set(selector.split(',').flatMap(part => document.querySelectorAll(part.trim())))];
+      if (/^#[\w-]+$/.test(selector)) return element(selector) ? [element(selector)] : [];
+      if (selector === '#pin-pad button') return pinButtons;
+      if (selector === '.admin-tabs button') return tabButtons;
+      if (selector === '#pin-dots span') return Array.from({length:(element('#pin-dots')?.innerHTML.match(/<span>/g) || []).length}, () => createElement());
+      if (selector === '.mini-btn') return element('#inv-list')?.querySelectorAll('.mini-btn') || [];
       return [];
     },
     getElementById(id) { return element(`#${id}`); },
     createElement,
-    addEventListener() {},
+    addEventListener(name, callback) { documentEvents.set(name, callback); },
   };
+  document.body.dataset.view = fixture.match(/<body\b[^>]*\bdata-view="([^"]+)"/)?.[1];
+  assert.equal(document.body.dataset.view, view, 'the fixture itself declares the expected page role');
   const data = options.data || new Map();
   const storage = {
     failWrites: false, failReads: false, writes: 0,
@@ -113,7 +155,7 @@ function harness(options = {}) {
   const lockRequests = [];
   const events = new Map();
   const navigator = options.noLocks ? {} : {
-    locks: {
+    locks: options.lockService || {
       request(name, config, callback) {
         lockRequest = { name, config };
         lockRequests.push(lockRequest);
@@ -134,26 +176,29 @@ function harness(options = {}) {
     setInterval() { return 1; }, clearInterval() {},
     requestAnimationFrame() { return 1; }, cancelAnimationFrame() {},
     innerWidth: 1024, innerHeight: 768,
+    performance,
+    location: { href: `https://example.test/ichiban/${view === 'admin' ? 'admin.html' : ''}`, assign(url) { this.href = url; } },
   });
   context.window = context;
   context.addEventListener = (name, callback) => { events.set(name, callback); };
   context.matchMedia = () => ({ matches: true });
   vm.runInContext(instrumented, context, { filename: 'app.js' });
   const api = context.__test;
+  api.setAdminUnlocked(options.unlocked ?? view === 'admin');
   if (!options.skipLoad) {
     assert.equal(api.load(), true);
     api.setAccess(true);
     assert.equal(api.save(), true);
   }
   return {
-    api, context, storage, data, element, readers, events, lockRequests,
+    api, context, storage, data, element, readers, events, documentEvents, lockRequests, pinButtons,
     get lockRequest() { return lockRequest; },
   };
 }
 
 const copy = value => JSON.parse(JSON.stringify(value));
 const remaining = state => Object.values(state.remaining).reduce((sum, n) => sum + n, 0);
-const flush = async () => { await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); };
+const flush = async () => { for (let i = 0; i < 10; i += 1) await Promise.resolve(); };
 
 test('production exposes no prize forcing or test backdoor', () => {
   assert.doesNotMatch(source, /__ichibanTest|forceQueue|forceNext|drawSilent/);
@@ -213,7 +258,7 @@ test('undoing the final ticket also retracts its Last One and allows a correct n
 });
 
 test('draw persistence failure rolls back and cannot later write stale memory', () => {
-  const { api, storage, data, element } = harness();
+  const { api, storage, data, element } = harness({ view: 'participant' });
   const before = api.getState();
   const saved = data.get(api.STORAGE_KEY);
   storage.failWrites = true;
@@ -407,7 +452,7 @@ test('a second tab with no exclusive lock cannot draw or mutate settings', async
   await api.resetAll(true);
   assert.deepEqual(api.getState(), before);
   assert.equal(storage.writes, writes);
-  assert.equal(element('#btn-draw').disabled, true);
+  assert.equal(element('#btn-draw'), null, 'the admin page has no draw button');
   assert.ok(element('#storage-notice').textContent.length > 0);
 });
 
@@ -436,7 +481,7 @@ test('acquiring the owner lock reloads the saved inventory before enabling write
 });
 
 test('a cached page releases ownership and must reacquire and reload before becoming writable', async () => {
-  const run = harness({ deferLocks: true });
+  const run = harness({ view: 'participant', deferLocks: true });
   run.api.setAccess(false);
   const initialOwnership = run.api.acquireStorageLock();
   assert.equal(run.api.canMutate(), false);
@@ -469,11 +514,178 @@ test('a cached page releases ownership and must reacquire and reload before beco
 });
 
 test('browsers without Web Locks remain read-only with an actionable notice', async () => {
-  const { api, element } = harness({ noLocks: true });
+  const { api, element } = harness({ view: 'participant', noLocks: true });
   api.setAccess(false);
   api.acquireStorageLock();
   await flush();
   assert.equal(api.canMutate(), false);
   assert.equal(element('#btn-draw').disabled, true);
   assert.ok(element('#storage-notice').textContent.length > 0);
+});
+
+test('the participant page initializes without admin DOM and completes a real draw and proof flow', async () => {
+  const run = harness({ view: 'participant', skipLoad: true, deferLocks: true });
+  for (const selector of ['#admin-overlay', '#pin-overlay', '#btn-open-admin', '#btn-undo', '#btn-reset', '#file-import', '#pin-old']) {
+    assert.equal(run.element(selector), null, selector);
+  }
+  const initialization = run.api.init();
+  assert.equal(run.element('#btn-draw').disabled, true, 'drawing waits for storage ownership');
+  run.element('#btn-draw').click();
+  assert.equal(run.api.getState().history.length, 0);
+  run.lockRequests[0].grant();
+  await initialization;
+  assert.equal(run.element('#btn-draw').disabled, false);
+  assert.equal(run.element('#main-title').listeners.size, 0, 'the title has no hidden admin gesture');
+
+  run.element('#nick').value = '現場參加者';
+  run.element('#btn-draw').click();
+  await flush();
+  assert.equal(run.api.getState().history.length, 1);
+  assert.equal(remaining(run.api.getState()), 93);
+  assert.equal(run.element('#reveal-overlay').classList.contains('show'), true);
+  const continueButton = run.element('#btn-continue');
+  assert.ok(continueButton, 'the actual reveal creates its continuation button');
+  continueButton.click();
+  await flush();
+  assert.equal(run.element('#summary-overlay').classList.contains('show'), true);
+  assert.equal(run.element('#btn-draw').disabled, true, 'finish the current proof before starting another draw');
+  run.element('#btn-draw').click();
+  assert.equal(run.api.getState().history.length, 1, 'a repeated activation cannot draw behind the proof');
+  assert.equal(run.element('#summary-who').textContent, '現場參加者');
+  assert.match(run.element('#summary-meta-line').textContent, /1 抽.*100 元/);
+  assert.match(run.element('#prize-list').innerHTML, /prize-row/);
+  run.element('#btn-summary-done').click();
+  assert.equal(run.element('#summary-overlay').classList.contains('show'), false);
+  assert.equal(run.element('#nick').value, '');
+});
+
+test('participant view cannot open PIN/admin or perform management operations even with a forged local unlock flag', async () => {
+  const run = harness({ view: 'participant' });
+  run.api.startDraw({ count: 2, nick: '保留資料', silent: true });
+  const before = run.api.getState();
+  const raw = run.data.get(run.api.STORAGE_KEY);
+  const writes = run.storage.writes;
+  run.api.setAdminUnlocked(true);
+  assert.doesNotThrow(() => run.api.openPin());
+  assert.doesNotThrow(() => run.api.openAdmin());
+  await run.api.undoLast();
+  await run.api.resetAll(true);
+  run.api.importBackup({ text: JSON.stringify(run.api.defaultState()) });
+  run.api.changePin();
+  run.api.renderInv();
+  run.api.exportCsv();
+  run.api.exportBackup();
+  await flush();
+  assert.deepEqual(run.api.getState(), before);
+  assert.equal(run.data.get(run.api.STORAGE_KEY), raw);
+  assert.equal(run.storage.writes, writes);
+  assert.equal(run.readers.length, 0, 'the participant cannot even start a backup import');
+});
+
+test('admin initialization waits for saved PIN and authenticates before exposing management', async () => {
+  const seed = harness();
+  seed.api.startDraw({ count: 3, nick: '先前參加者', silent: true });
+  const saved = seed.api.getState();
+  saved.pin = '654321';
+  seed.api.setState(saved);
+  assert.equal(seed.api.save(), true);
+
+  const admin = harness({ view: 'admin', data: seed.data, skipLoad: true, deferLocks: true, unlocked: false });
+  assert.equal(admin.element('#btn-draw'), null, 'staff page does not contain participant draw controls');
+  assert.equal(admin.element('#reveal-overlay'), null);
+  const initialization = admin.api.init();
+  assert.equal(admin.element('#pin-overlay').classList.contains('show'), false, 'do not ask for the default PIN before storage loads');
+  admin.api.openAdmin();
+  assert.equal(admin.element('#admin-overlay').classList.contains('show'), false);
+  admin.lockRequests[0].grant();
+  await initialization;
+  assert.equal(admin.api.getState().pin, '654321');
+  assert.equal(remaining(admin.api.getState()), 91);
+  assert.equal(admin.element('#pin-overlay').classList.contains('show'), true);
+  assert.equal((admin.element('#pin-dots').innerHTML.match(/<span>/g) || []).length, 6);
+  const before = copy(admin.api.getState());
+  const writes = admin.storage.writes;
+  await admin.api.resetAll(true);
+  await admin.api.undoLast();
+  admin.api.importBackup({ text: JSON.stringify(admin.api.defaultState()) });
+  admin.api.exportBackup();
+  assert.deepEqual(copy(admin.api.getState()), before, 'locked staff view cannot alter data');
+  assert.equal(admin.storage.writes, writes);
+  assert.equal(admin.pinButtons.length, 12);
+  for (const digit of '654321') admin.pinButtons.find(button => button.dataset.k === digit).click();
+  assert.equal(admin.api.isAdminUnlocked(), true);
+  assert.equal(admin.element('#admin-overlay').classList.contains('show'), true);
+});
+
+test('same-iPad same-tab navigation releases the prior page lock and preserves the shared inventory', async () => {
+  let owner = null;
+  const lockService = {
+    request(name, config, callback) {
+      if (owner) return Promise.resolve(callback(null));
+      const ticket = {};
+      owner = ticket;
+      return Promise.resolve(callback({ name })).finally(() => { if (owner === ticket) owner = null; });
+    },
+  };
+  const data = new Map();
+  const front = harness({ view: 'participant', data, lockService, skipLoad: true });
+  await front.api.init();
+  front.api.startDraw({ count: 4, nick: '現場四抽', silent: true });
+  const drawn = copy(front.api.getState());
+  front.events.get('pagehide')({ persisted: false });
+  await flush();
+  assert.equal(front.api.canMutate(), false);
+
+  const admin = harness({ view: 'admin', data, lockService, skipLoad: true, unlocked: false });
+  await admin.api.init();
+  assert.equal(admin.api.canMutate(), true);
+  assert.deepEqual(copy(admin.api.getState()), drawn);
+  for (const digit of drawn.pin) admin.api.pinPress(digit);
+  assert.equal(admin.element('#stat-sold').textContent, '4');
+  assert.equal(admin.element('#stat-left').textContent, '90');
+  admin.events.get('pagehide')({ persisted: false });
+  await flush();
+
+  const returned = harness({ view: 'participant', data, lockService, skipLoad: true });
+  await returned.api.init();
+  assert.equal(returned.api.canMutate(), true);
+  assert.deepEqual(copy(returned.api.getState()), drawn);
+  returned.api.startDraw({ count: 1, nick: '下一位', silent: true });
+  assert.equal(remaining(returned.api.getState()), 89);
+  assert.equal(returned.api.getState().history.length, 5);
+});
+
+test('a cached staff page logs out and requires PIN again before management becomes accessible', async () => {
+  const admin = harness({ view: 'admin', skipLoad: true, deferLocks: true, unlocked: false });
+  const initialization = admin.api.init();
+  admin.lockRequests[0].grant();
+  await initialization;
+  const enterPin = () => {
+    for (const digit of '1219') admin.pinButtons.find(button => button.dataset.k === digit).click();
+  };
+  enterPin();
+  assert.equal(admin.api.isAdminUnlocked(), true);
+  assert.equal(admin.element('#admin-overlay').classList.contains('show'), true);
+  admin.api.startDraw({ count: 1, nick: '離開後台前', silent: true });
+  const saved = copy(admin.api.getState());
+
+  admin.events.get('pagehide')({ persisted: true });
+  assert.equal(admin.api.isAdminUnlocked(), false);
+  assert.equal(admin.api.canMutate(), false);
+  assert.equal(admin.element('#admin-overlay').classList.contains('show'), false);
+  assert.equal(admin.element('#pin-overlay').classList.contains('show'), false);
+  admin.events.get('pageshow')({ persisted: true });
+  assert.equal(admin.lockRequests.length, 2);
+  assert.equal(admin.api.isAdminUnlocked(), false);
+  assert.equal(admin.element('#admin-overlay').classList.contains('show'), false);
+  admin.lockRequests[1].grant();
+  await flush();
+  assert.equal(admin.element('#pin-overlay').classList.contains('show'), true);
+  assert.equal(admin.element('#admin-overlay').classList.contains('show'), false);
+  await admin.api.resetAll(true);
+  await admin.api.undoLast();
+  assert.deepEqual(copy(admin.api.getState()), saved, 'restoring a page must not restore authorization');
+  enterPin();
+  assert.equal(admin.api.isAdminUnlocked(), true);
+  assert.equal(admin.element('#admin-overlay').classList.contains('show'), true);
 });

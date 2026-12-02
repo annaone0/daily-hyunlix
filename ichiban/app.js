@@ -6,6 +6,8 @@
   const PRICE = 100;
   const DEFAULT_PIN = "1219";
   const TZ = "Asia/Taipei";
+  const IS_ADMIN = document.body?.dataset?.view === "admin";
+  let adminUnlocked = false;
 
   const ASSETS = window.ICHIBAN_ASSETS || {};
 
@@ -170,12 +172,16 @@
 
   function syncMutationControls() {
     const blocked = !canMutate();
-    $$("#btn-minus, #btn-plus, #nick, #btn-undo, #btn-reset, #btn-import, #file-import, #btn-pin-save, #toggle-proxy, #pin-old, #pin-new, #pin-new2, .mini-btn")
+    $$("#btn-minus, #btn-plus, #nick")
       .forEach((el) => { el.disabled = blocked; });
+    $$("#btn-undo, #btn-reset, #btn-import, #file-import, #btn-pin-save, #toggle-proxy, #pin-old, #pin-new, #pin-new2, .mini-btn")
+      .forEach((el) => { el.disabled = blocked || !IS_ADMIN || !adminUnlocked; });
+    $$("#btn-csv, #btn-backup").forEach((el) => { el.disabled = !IS_ADMIN || !adminUnlocked; });
     const notice = $("#storage-notice");
     if (notice) {
-      notice.textContent = storageMessage;
-      notice.hidden = !storageMessage;
+      const message = !IS_ADMIN && canMutate() ? "" : storageMessage;
+      notice.textContent = message;
+      notice.hidden = !message;
       notice.dataset.error = storageFailed ? "true" : "false";
     }
     renderTotals();
@@ -185,6 +191,14 @@
     if (canMutate()) return true;
     toast(storageMessage || "此分頁目前無法修改抽獎資料。");
     return false;
+  }
+
+  function requireAdmin(needsStorage = true) {
+    if (!IS_ADMIN || !adminUnlocked) {
+      if (IS_ADMIN) toast("請先輸入密碼解鎖後台。");
+      return false;
+    }
+    return !needsStorage || requireMutation();
   }
 
   function blockStorage(message) {
@@ -276,6 +290,12 @@
   }
 
   function suspendStorage() {
+    if (IS_ADMIN) {
+      adminUnlocked = false;
+      pinBuffer = "";
+      $("#admin-overlay")?.classList.remove("show");
+      $("#pin-overlay")?.classList.remove("show");
+    }
     pageActive = false;
     lockAttempt += 1;
     storageReady = false;
@@ -290,7 +310,9 @@
 
   function resumeStorage() {
     pageActive = true;
-    return acquireStorageLock();
+    return acquireStorageLock().then(() => {
+      if (IS_ADMIN) openPin();
+    });
   }
 
   /* -------- random -------- */
@@ -366,6 +388,7 @@
 
   function renderBoard() {
     const board = $("#board");
+    if (!board) return;
     const parts = [];
     TIERS.forEach((t) => {
       const left = tierRemaining(t.id);
@@ -402,15 +425,21 @@
 
   function renderTotals() {
     const left = totalRemaining();
-    $("#remain-n").textContent = String(left);
+    const remaining = $("#remain-n");
+    if (remaining) remaining.textContent = String(left);
     const btn = $("#btn-draw");
-    btn.disabled = left <= 0 || drawBusy || !canMutate();
-    if (left <= 0) btn.textContent = "已抽完";
-    else btn.textContent = "抽 獎";
+    if (btn) {
+      btn.disabled = left <= 0 || drawBusy || !canMutate();
+      btn.textContent = left <= 0 ? "本場已抽完" : "開始抽獎";
+    }
     const n = getDrawCount();
-    $("#price-n").textContent = String(Math.min(n, Math.max(left, 0)) * PRICE);
-    $("#proxy-banner").classList.toggle("on", !!state.proxyMode);
-    $("#proxy-banner").hidden = !state.proxyMode;
+    const price = $("#price-n");
+    if (price) price.textContent = String(Math.min(n, Math.max(left, 0)) * PRICE);
+    const proxy = $("#proxy-banner");
+    if (proxy) {
+      proxy.classList.toggle("on", !!state.proxyMode);
+      proxy.hidden = !state.proxyMode;
+    }
   }
 
   function refresh() {
@@ -427,13 +456,15 @@
   }
 
   function getDrawCount() {
-    const n = parseInt($("#draw-count").textContent, 10);
+    const n = parseInt($("#draw-count")?.textContent, 10);
     return Number.isFinite(n) ? Math.min(10, Math.max(1, n)) : 1;
   }
 
   function setDrawCount(n) {
+    const count = $("#draw-count");
+    if (!count) return;
     n = Math.min(10, Math.max(1, n | 0));
-    $("#draw-count").textContent = String(n);
+    count.textContent = String(n);
     renderTotals();
   }
 
@@ -669,7 +700,6 @@
     stopFx();
     stopConfetti();
     showSummary(results);
-    drawBusy = false;
     renderTotals();
   }
 
@@ -780,6 +810,7 @@
 
   function closeSummary() {
     $("#summary-overlay").classList.remove("show");
+    drawBusy = false;
     $("#nick").value = "";
     setDrawCount(1);
   }
@@ -914,6 +945,9 @@
   /* -------- admin -------- */
   let pinBuffer = "";
   function openPin() {
+    if (!IS_ADMIN || !$("#pin-overlay")) return;
+    adminUnlocked = false;
+    syncMutationControls();
     pinBuffer = "";
     const n = Math.max(4, String(state.pin).length);
     $("#pin-dots").innerHTML = Array.from({ length: n }, () => "<span></span>").join("");
@@ -921,12 +955,13 @@
     $("#pin-error").textContent = "";
     $("#pin-overlay").classList.add("show");
   }
-  function closePin() { $("#pin-overlay").classList.remove("show"); pinBuffer = ""; }
+  function closePin() { $("#pin-overlay")?.classList.remove("show"); pinBuffer = ""; }
   function renderPinDots() {
     const dots = $$("#pin-dots span");
     dots.forEach((d, i) => d.classList.toggle("on", i < pinBuffer.length));
   }
   function pinPress(ch) {
+    if (!IS_ADMIN) return;
     if (ch === "C") { pinBuffer = ""; renderPinDots(); return; }
     if (ch === "B") { pinBuffer = pinBuffer.slice(0, -1); renderPinDots(); return; }
     if (pinBuffer.length >= 8) return;
@@ -934,6 +969,7 @@
     renderPinDots();
     if (pinBuffer.length >= String(state.pin).length) {
       if (pinBuffer === String(state.pin)) {
+        adminUnlocked = true;
         closePin();
         openAdmin();
       } else {
@@ -945,12 +981,19 @@
   }
 
   function openAdmin() {
+    if (!IS_ADMIN || !adminUnlocked || !$("#admin-overlay")) return;
     $("#admin-overlay").classList.add("show");
     showAdminTab("stats");
+    syncMutationControls();
   }
-  function closeAdmin() { $("#admin-overlay").classList.remove("show"); }
+  function closeAdmin() {
+    $("#admin-overlay")?.classList.remove("show");
+    adminUnlocked = false;
+    syncMutationControls();
+  }
 
   function showAdminTab(id) {
+    if (!IS_ADMIN || !adminUnlocked) return;
     $$(".admin-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === id));
     $$(".admin-pane").forEach((p) => p.classList.toggle("on", p.id === "pane-" + id));
     if (id === "stats") renderStats();
@@ -960,6 +1003,7 @@
   }
 
   function renderStats() {
+    if (!IS_ADMIN || !$("#stat-sold")) return;
     const left = totalRemaining();
     $("#stat-sold").textContent = String(ordinarySold());
     $("#stat-left").textContent = String(left);
@@ -971,6 +1015,7 @@
   function renderHist() {
     const rows = state.history.slice().reverse();
     const tb = $("#hist-body");
+    if (!IS_ADMIN || !tb) return;
     if (!rows.length) {
       tb.innerHTML = `<tr><td colspan="5">尚無抽獎紀錄</td></tr>`;
       return;
@@ -986,6 +1031,7 @@
 
   function renderInv() {
     const box = $("#inv-list");
+    if (!IS_ADMIN || !box) return;
     box.innerHTML = ITEMS.map((it) => {
       const n = state.remaining[it.id];
       return `<div class="inv-row" data-id="${it.id}">
@@ -997,7 +1043,7 @@
     }).join("");
     box.querySelectorAll(".mini-btn").forEach((b) => {
       b.onclick = () => {
-        if (!requireMutation()) return;
+        if (!requireAdmin()) return;
         const id = b.parentElement.dataset.id;
         const item = ITEM_MAP[id];
         const d = parseInt(b.dataset.d, 10);
@@ -1014,12 +1060,13 @@
   }
 
   function renderSettings() {
+    if (!IS_ADMIN || !$("#toggle-proxy")) return;
     $("#toggle-proxy").classList.toggle("on", !!state.proxyMode);
     $("#pin-now-hint").textContent = "目前為 " + String(state.pin).length + " 位數密碼";
   }
 
   async function undoLast() {
-    if (!requireMutation()) return;
+    if (!requireAdmin()) return;
     if (!state.history.length) {
       toast("沒有可復原的紀錄");
       return;
@@ -1030,7 +1077,7 @@
     const label = ((last.tier === "LastOne" ? "Last One賞　" : last.tier + "賞　") + last.item) +
       (linkedOrdinary ? `（一併復原最後一抽：${linked.item}）` : "");
     const ok = await modalConfirm("復原上一筆", `要復原這筆嗎？<br><b>${esc(label)}</b><br>${esc(last.nick || "未留暱稱")}　${esc(formatTaipei(last.time, true))}`, "確定復原");
-    if (!ok || !requireMutation()) return;
+    if (!ok || !requireAdmin()) return;
     state.history.pop();
     if (last.tier === "LastOne") {
       state.lastOneAwarded = false;
@@ -1053,7 +1100,7 @@
   }
 
   async function resetAll(force) {
-    if (!requireMutation()) return;
+    if (!requireAdmin()) return;
     if (force !== true) {
       const ok1 = await modalConfirm("重置全部", "會清空所有抽獎紀錄，庫存回到 94 抽，Last One 也會恢復未開出。<br>這個動作無法復原。", "下一步", true);
       if (!ok1) return;
@@ -1063,7 +1110,7 @@
         return;
       }
     }
-    if (!requireMutation()) return;
+    if (!requireAdmin()) return;
     const pin = state.pin;
     state = defaultState();
     state.pin = pin;
@@ -1076,6 +1123,7 @@
   }
 
   function exportCsv() {
+    if (!requireAdmin(false)) return;
     const header = ["時間", "暱稱", "賞級", "品項", "抽獎方式"];
     const lines = [header.join(",")];
     state.history.forEach((h) => {
@@ -1110,19 +1158,20 @@
   }
 
   function exportBackup() {
+    if (!requireAdmin(false)) return;
     const blob = new Blob([recoverableRaw === null ? JSON.stringify(state, null, 2) : recoverableRaw], { type: "application/json" });
     downloadBlob(blob, "ichiban_backup_" + formatTaipei(nowIso(), true).replace(/[\/\s:]/g, "") + ".json");
     toast("已匯出備份");
   }
 
   function importBackup(file) {
-    if (!requireMutation()) return;
+    if (!requireAdmin()) return;
     const reader = new FileReader();
     reader.onload = async () => {
       try {
         const data = validateState(JSON.parse(reader.result));
         const ok = await modalConfirm("匯入備份", "此操作會取代目前的庫存、抽獎紀錄與後台設定。<br>請先確認已匯出目前資料的備份。", "確定取代", true);
-        if (!ok || !requireMutation()) return;
+        if (!ok || !requireAdmin()) return;
         state = data;
         if (!save()) { refresh(); return; }
         refresh();
@@ -1140,7 +1189,7 @@
   }
 
   function changePin() {
-    if (!requireMutation()) return;
+    if (!requireAdmin()) return;
     const oldp = $("#pin-old").value.trim();
     const np = $("#pin-new").value.trim();
     const np2 = $("#pin-new2").value.trim();
@@ -1160,58 +1209,46 @@
     window.addEventListener("pageshow", (event) => {
       if (event.persisted) resumeStorage();
     });
-    const adminButton = $("#btn-open-admin");
-    if (adminButton) adminButton.onclick = openPin;
-    $("#btn-minus").onclick = () => setDrawCount(getDrawCount() - 1);
-    $("#btn-plus").onclick = () => setDrawCount(getDrawCount() + 1);
-    $("#btn-draw").onclick = () => startDraw();
-    $("#btn-summary-done").onclick = closeSummary;
-    $("#btn-admin-close").onclick = closeAdmin;
-    $("#btn-pin-close").onclick = closePin;
+    const onClick = (selector, handler) => {
+      const element = $(selector);
+      if (element) element.onclick = handler;
+    };
+    if (!IS_ADMIN) {
+      onClick("#btn-minus", () => setDrawCount(getDrawCount() - 1));
+      onClick("#btn-plus", () => setDrawCount(getDrawCount() + 1));
+      onClick("#btn-draw", () => startDraw());
+      onClick("#btn-summary-done", closeSummary);
+      return;
+    }
+    onClick("#btn-open-admin", openPin);
+    onClick("#btn-admin-close", closeAdmin);
+    onClick("#btn-pin-close", closePin);
     $$("#pin-pad button").forEach((b) => { b.onclick = () => pinPress(b.dataset.k); });
     $$(".admin-tabs button").forEach((b) => { b.onclick = () => showAdminTab(b.dataset.tab); });
-    $("#btn-undo").onclick = undoLast;
-    $("#btn-reset").onclick = resetAll;
-    $("#btn-csv").onclick = exportCsv;
-    $("#btn-backup").onclick = exportBackup;
-    $("#btn-import").onclick = () => $("#file-import").click();
-    $("#file-import").onchange = (e) => {
+    onClick("#btn-undo", undoLast);
+    onClick("#btn-reset", resetAll);
+    onClick("#btn-csv", exportCsv);
+    onClick("#btn-backup", exportBackup);
+    onClick("#btn-import", () => $("#file-import")?.click());
+    const fileInput = $("#file-import");
+    if (fileInput) fileInput.onchange = (e) => {
       const f = e.target.files && e.target.files[0];
       if (f) importBackup(f);
       e.target.value = "";
     };
-    $("#btn-pin-save").onclick = changePin;
-    $("#toggle-proxy").onclick = () => {
-      if (!requireMutation()) return;
+    onClick("#btn-pin-save", changePin);
+    onClick("#toggle-proxy", () => {
+      if (!requireAdmin()) return;
       state.proxyMode = !state.proxyMode;
       if (!save()) { renderSettings(); return; }
       renderSettings();
       renderTotals();
       toast(state.proxyMode ? "已開啟代抽模式" : "已關閉代抽模式");
-    };
-
-    const title = $("#main-title");
-    let pressTimer = null;
-    let taps = 0;
-    let tapReset = null;
-    const startPress = (e) => {
-      if (e.button && e.button !== 0) return;
-      pressTimer = setTimeout(() => { pressTimer = null; openPin(); }, 900);
-    };
-    const endPress = () => { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } };
-    title.addEventListener("pointerdown", startPress);
-    ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => title.addEventListener(ev, endPress));
-    title.addEventListener("click", () => {
-      taps += 1;
-      clearTimeout(tapReset);
-      tapReset = setTimeout(() => { taps = 0; }, 900);
-      if (taps >= 8) { taps = 0; openPin(); }
     });
-
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if ($("#admin-overlay").classList.contains("show")) closeAdmin();
-        else if ($("#pin-overlay").classList.contains("show")) closePin();
+        if ($("#admin-overlay")?.classList.contains("show")) closeAdmin();
+        else if ($("#pin-overlay")?.classList.contains("show")) closePin();
       }
     });
   }
@@ -1226,7 +1263,9 @@
     startSnow();
     bind();
     refresh();
-    acquireStorageLock();
+    return acquireStorageLock().then(() => {
+      if (IS_ADMIN) openPin();
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
