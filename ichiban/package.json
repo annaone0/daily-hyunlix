@@ -1,0 +1,12 @@
+{
+  "name": "hyunlix-ichiban",
+  "version": "1.0.0",
+  "private": true,
+  "description": "2026 辰菲聖誕應援展一番賞現場抽獎網頁",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": { "node": ">=20" }
+}
