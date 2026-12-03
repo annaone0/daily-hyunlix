@@ -400,9 +400,11 @@
           <div class="tier-letter">${t.name}</div>
           <div class="tier-count"><em>${left}</em>／${tot}</div>
         </div>
-        ${globeHTML(t.hero, t.id, t.gold ? "gold" : "")}
-        <div class="item-list">
-          ${items.map((it) => `<div class="item-row"><span class="nm">${esc(it.short)}</span><span class="ct">${state.remaining[it.id]}／${it.qty}</span></div>`).join("")}
+        <div class="tier-body">
+          <div class="tier-visual">${globeHTML(t.hero, t.id, t.gold ? "gold" : "")}</div>
+          <div class="item-list">
+            ${items.map((it) => `<div class="item-row"><span class="nm">${esc(it.name)}</span><span class="ct">${state.remaining[it.id]}／${it.qty}</span></div>`).join("")}
+          </div>
         </div>
         <div class="stamp">已抽完</div>
       </article>`);
@@ -413,10 +415,12 @@
         <div class="tier-letter">Last One賞</div>
         <div class="tier-count">${loAwarded ? "已贈出" : "尚未開出"}</div>
       </div>
-      ${globeHTML("lastone", "")}
-      <div class="item-list">
-        <div class="item-row"><span class="nm">${esc(LAST_ONE.short)}</span><span class="ct">${loAwarded ? "0／1" : "加碼"}</span></div>
-        ${loAwarded && state.lastOneTo ? `<div class="item-row"><span class="nm">得主：${esc(state.lastOneTo)}</span><span class="ct"></span></div>` : ""}
+      <div class="tier-body">
+        <div class="tier-visual">${globeHTML("lastone", "")}</div>
+        <div class="item-list">
+          <div class="item-row"><span class="nm">${esc(LAST_ONE.name)}</span><span class="ct">${loAwarded ? "0／1" : "加碼"}</span></div>
+          ${loAwarded && state.lastOneTo ? `<div class="item-row"><span class="nm">得主：${esc(state.lastOneTo)}</span><span class="ct"></span></div>` : ""}
+        </div>
       </div>
       <div class="stamp">${loAwarded ? "已贈出" : ""}</div>
     </article>`);
@@ -938,8 +942,8 @@
       ["d-teddy", "teddy"],
       ["d-stocking", "stocking"],
     ].map(([cls, key]) => `<img class="${cls}" alt="" src="${imgSrc(key)}">`).join("");
-    $("#globe-hyunjin").innerHTML = globeHTML("hyunjin", "辰", "character");
-    $("#globe-felix").innerHTML = globeHTML("felix", "菲", "character");
+    $("#globe-hyunjin").innerHTML = globeHTML("hyunjin", "Hyunjin", "character");
+    $("#globe-felix").innerHTML = globeHTML("felix", "Felix", "character");
   }
 
   /* -------- admin -------- */
