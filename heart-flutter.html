@@ -10,7 +10,11 @@
 <meta property="og:description" content="九道問卜，六種心動時刻。來看看女巫為你讀出的辰菲神諭。">
 <meta property="og:url" content="https://annaone0.github.io/daily-hyunlix/heart-flutter.html">
 <link rel="canonical" href="https://annaone0.github.io/daily-hyunlix/heart-flutter.html">
-<style>[hidden]{display:none!important}body{margin:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}</style>
+<style>[hidden]{display:none!important}body{margin:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+.nickname-card{padding:42px 30px}.nickname-card .qtitle{margin-top:16px;font-size:clamp(25px,6vw,34px);line-height:1.6}.nickname-form{text-align:left;display:grid;gap:12px;margin:28px auto 12px;max-width:480px}.nickname-form label{font-size:16px;font-weight:600;color:var(--ink)}.nickname-form input{width:100%;min-height:56px;border:1px solid var(--gilt);border-radius:13px;background:var(--pearl);padding:13px 16px;color:var(--ink);font:400 18px/1.5 var(--body);outline-offset:4px}.nickname-form input:focus-visible{outline:2px solid var(--sky-deep)}.nickname-form input[aria-invalid="true"]{border-color:#a23f56}.nickname-hint{font:400 14px/1.8 var(--body);color:var(--ink-soft)}.nickname-error{min-height:1.6em;font:500 14px/1.6 var(--body);color:#94374e}.nickname-form .btn{width:100%;font-size:16px}.nickname-card>.back{display:block;margin:18px auto 0}.result-recipient{font:600 clamp(19px,5vw,26px)/1.7 var(--display);color:var(--sky-deep);margin:16px auto 9px;max-width:100%;overflow-wrap:anywhere}.result-greeting{overflow-wrap:anywhere}.actions{flex-wrap:wrap;gap:12px}.actions .btn{font-size:14px;padding:12px 17px}.share-fallback{min-height:110px;resize:vertical;white-space:pre-wrap;font:400 14px/1.7 var(--body)}
+@media(max-width:420px){.nickname-card{padding:32px 24px}.nickname-form{margin-top:20px}.actions .btn{flex:1 1 42%;font-size:14px;padding:12px 10px}.result-recipient{font-size:21px}}
+
+</style>
 <title>辰菲心動占卜｜Daily Hyunlix</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500&family=Cormorant+Garamond:ital,wght@1,500&family=Cinzel:wght@500&display=swap">
@@ -241,6 +245,21 @@ a:focus-visible{outline:3px solid var(--sky-deep);outline-offset:4px;border-radi
     <span class="meta" data-copy="meta">約兩分鐘 · 九道問卜 · 趣味二創測驗</span>
   </section>
 
+  <!-- personal entrance; separate from the nine scored questions -->
+  <section class="card arch ornate nickname-card" id="nickname" hidden aria-labelledby="nicknameTitle">
+    <p class="eyebrow" data-copy="nicknameEyebrow">在問卜之前</p>
+    <h2 class="qtitle" id="nicknameTitle" tabindex="-1" data-copy="nicknameTitle">想讓女巫怎麼稱呼你？</h2>
+    <p class="qsub" data-copy="nicknameIntro">留下一個喜歡的暱稱，讓這份神諭和分享卡，都專屬於你。</p>
+    <form id="nicknameForm" class="nickname-form" novalidate>
+      <label for="nicknameInput" data-copy="nicknameLabel">你的暱稱</label>
+      <input id="nicknameInput" name="nickname" type="text" maxlength="160" autocomplete="nickname" enterkeyhint="go" aria-required="true" aria-describedby="nicknameHint nicknameError" placeholder="例如：萬萬靈">
+      <p class="nickname-hint" id="nicknameHint" data-copy="nicknameHint">可以使用暱稱，不必填真名；最多 20 個字。只用於本次結果與分享，不會傳送到伺服器。</p>
+      <p class="nickname-error" id="nicknameError" role="status" aria-live="polite"></p>
+      <button class="btn" type="submit" data-copy="nicknameContinue">帶著我的名字，開始問卜</button>
+    </form>
+    <button class="back" type="button" id="nicknameBack" data-copy="nicknameBack">回到花窗前</button>
+  </section>
+
   <!-- questions -->
   <section class="card ornate" id="quiz" hidden>
     <div class="progress"><span id="progText">第 1 / 9 道問卜</span><div class="bar" id="progressTrack" role="progressbar" aria-label="已完成題數" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"><i id="progBar" style="width:0"></i></div></div>
@@ -261,11 +280,11 @@ a:focus-visible{outline:3px solid var(--sky-deep);outline-offset:4px;border-radi
   <section class="card arch ornate result" id="result" hidden></section>
 
   <p class="foot" data-copy="dedication">獻給 Hyunlix 的教友們 · 名場面取自教友整理的辰菲編年史，敘述為二創潤飾</p>
-  <p class="foot" data-copy="privacy">純屬粉絲二創與娛樂，非心理評估；本站不收集或保存作答資料。</p>
+  <p class="foot" data-copy="privacy">純屬粉絲二創與娛樂，非心理評估；暱稱與作答只用於本次結果，不會上傳或保存。</p>
   <noscript><p class="foot">請開啟 JavaScript 以進行測驗。</p></noscript>
 </main>
 
 <dialog class="kindred-dialog" id="kindredDialog" aria-labelledby="kindredName"><p class="baptism-label" data-copy="kindredLabel">花窗另一側的教友</p><p class="baptism-song" id="kindredSong"></p><h2 id="kindredName"></h2><p class="baptism-definition" id="kindredDefinition"></p><div class="chips" id="kindredChips"></div><button class="btn" type="button" id="kindredClose" data-copy="kindredClose">回到我的洗禮</button></dialog>
-<script src="./heart-quiz.js?v=heart-divination" defer></script>
+<script src="./heart-quiz.js?v=nickname-20261204" defer></script>
 
 </body></html>
