@@ -29,7 +29,7 @@ body[data-view="participant"] {
 #app .item-list {min-width:0}
 #app .top::before, #app .top::after {
   content:""; position:absolute; width:min(19vw,260px); height:100%;
-  background:url("./pine.svg") center/contain no-repeat; left:13%; pointer-events:none;
+  background:url("./assets/toys.webp") center/contain no-repeat; left:13%; pointer-events:none;
 }
 #app .top::after {left:auto;right:13%; transform:scaleX(-1)}
 @media(max-width:950px){
@@ -82,88 +82,18 @@ body[data-view="participant"] {
   #app .main {gap:8px}
   #app .draw-panel {--touch:44px;gap:5px 10px;padding:12px}
   #app .stepper {gap:3px}
-  #app .tier-body {gap:10px}
+  #app .tier-body {gap:14px}
   #app .globe.character {--s:76px}
   #app .top {padding:0;min-height:0}
 }
 
-/* Brushed fleece, embroidered trim and padded appliqués */
-#app {
-  --pile:url("assets/fleece.webp");
-  --berry:#a63846;
-  --pine:#225748;
-  --muted:#ffebd7;
-  --gold-hi:#fff0c8;
-  background:var(--pile),radial-gradient(ellipse at top,#427863,#163f36 85%);
-  background-blend-mode:soft-light;
-}
-#app .top h1 {color:#fff2d9;text-shadow:0 2px #992f40,0 4px 1px #741d31,0 6px 8px #112f29}
-#app .participant-eyebrow {color:#ffda9d}
-#app .tier-card,#app .draw-panel {
-  --thread:#b98a668c;
-  --fabric:linear-gradient(140deg,#fff6e6,#f4dfc8);
-  background:var(--pile),var(--fabric);
-  background-blend-mode:soft-light;
-  border:1px solid #fff2d9aa;
-  border-radius:24px;
-  outline:2px dashed var(--thread);
-  outline-offset:-7px;
-  box-shadow:inset 1px 3px 5px #fff9, inset -1px -5px 8px #78432b42,0 4px 0 #10291f55,0 6px 10px #09241955;
-}
-#app .tier-card {
-  --gold:var(--berry); --gold-hi:var(--pine); --muted:#534236;
-  color:#48362d;
-  padding:12px 18px 15px;
-}
-#app .tier-letter {color:var(--berry);text-shadow:none}
-#app .tier-count,#app .tier-count em,#app .item-row .ct {color:var(--pine)}
-#app .item-row {color:#48362d;border-color:#aa82634d}
-#app .album-note {color:#8e3141}
-#app .globe-dome {
-  background:radial-gradient(#fffdf7 54%,#ead3bc);
-  box-shadow:0 0 0 3px #fff8e8,0 3px 8px #6b403558,inset 0 3px 6px #a47b5b55;
-}
-#app .globe-dome::after {display:none}
-#app .globe-base {
-  background:var(--pile),var(--berry);
-  background-blend-mode:soft-light;
-  color:#fff4da;border:1px solid #f6caa1;box-shadow:0 2px 3px #59251755;
-}
-#app .globe-base span {color:#fff4da}
-#app .draw-panel {
-  --thread:#ffd8adbf;
-  --fabric:linear-gradient(150deg,#bb4451,#8f263b);
-  padding:18px;
-}
-#app .draw-panel input,#app .stepper button {
-  background:#fff2dc;color:#712b34;border-color:#f2c09b;box-shadow:inset 0 3px 5px #72252e45;
-}
-#app .draw-panel input::placeholder {color:#89605b}
-#app .btn-draw {
-  background:var(--pile),linear-gradient(#39735d,#1d5343);
-  background-blend-mode:soft-light;
-  color:#fff4d9;border:3px solid #ffedcb;border-radius:32px;
-  outline:1.5px dashed #fff0c6ad;outline-offset:-8px;
-  box-shadow:inset 0 3px 5px #fff4,0 4px 0 #631d29,0 7px 10px #49102477;
-  text-shadow:0 2px #10362d;
-}
-#app .lastone {
-  --fabric:linear-gradient(120deg,#e9ab35,#ffe7a0 38%,#f1bc4f 68%,#ffdc80);
-  --thread:#9f6207aa;
-  --berry:#78440b; --pine:#653603;
-  border-color:#fff3b3;
-  box-shadow:inset 0 4px 7px #fff6ba,inset 0 -6px 9px #b66c2088,0 0 12px #ffce5688;
-}
-#app .lastone .tier-letter::before {content:"✦  "}
-#app .lastone .globe-base {background:#bb7916}
-#app .lastone .tier-count,#app .lastone .item-row {color:#593006}
 .reveal-stage.lastone {
   background:radial-gradient(ellipse at top,#89530d,#422604);
   border-color:#ffdf83;
   box-shadow:0 0 40px #ffca5590,inset 0 0 60px #ffda6744;
 }
 @media(min-width:1000px) and (orientation:landscape){
-  #app .main {--prize-art:clamp(78px,5.5vw,130px);gap:10px}
+  #app .main {--prize-art:clamp(78px,5.5vw,130px);gap:14px}
   #app .tier-card {padding:10px 17px 12px}
   #app .tier-head {margin-bottom:1px}
   #app .tier-body {gap:15px}
@@ -175,4 +105,93 @@ body[data-view="participant"] {
   #app .top {grid-template-columns:17vw 1fr 17vw;gap:4px}
   #app .participant-eyebrow,#app .participant-tagline {font-size:12px}
   #app .draw-intro h2 {font-size:clamp(16px,5vw,21px)}
+}
+
+/* Christmas toy workshop */
+#app {
+  --muted:#ffefe0; --gold-hi:#fff6c9;
+  background:radial-gradient(ellipse at 50% 0%,#189c89,transparent 68%),linear-gradient(#00665e,#064c54);
+}
+#app .top h1,#app .tier-letter,#app .btn-draw,#app .draw-intro h2 {
+  font-family:"Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif;
+  font-weight:900;
+}
+#app .top h1 {color:#fff9db;text-shadow:0 2px #ffad58,0 4px #c64339,0 6px #913123,0 8px 8px #14333999}
+#app .participant-eyebrow {color:#ffe890}
+#app .top::before,#app .top::after {filter:drop-shadow(0 5px 4px #003c4666)}
+#app .tier-card,#app .draw-panel {
+  --edge:#96c9c6;
+  background:linear-gradient(155deg,#fff 10%,#f3fffc 70%,#d2f6ed);
+  border:2px solid #ffffffba;
+  border-radius:28px;
+  box-shadow:inset 0 4px 4px #fffa,inset 0 -6px 10px #23767020,0 5px var(--edge),0 10px 9px #00303b66;
+}
+#app .tier-card {
+  --gold:#ad3343; --gold-hi:#07675c; --muted:#354358;
+  color:#254053;padding:10px 16px 13px;
+}
+#app .tier-card:nth-child(even) {
+  background:linear-gradient(155deg,#fffdf6,#fff6e1 70%,#ffe1cb);
+  --edge:#e7b389;
+}
+#app .tier-letter {
+  color:white; padding:1px 15px 2px; border-radius:22px;
+  background:linear-gradient(#ff7971,#e73045 70%);
+  box-shadow:inset 0 2px 3px #fffa,0 3px #ae243d,0 5px 5px #8d302333;
+  text-shadow:0 1px 2px #942032;
+  font-size:17px;
+}
+#app .tier-card:nth-child(even) .tier-letter {
+  background:linear-gradient(#34d6ba,#02846e);
+  box-shadow:inset 0 2px 3px #fffa,0 3px #036258,0 5px 5px #145c5833;
+  text-shadow:0 1px #066;
+}
+#app .tier-count,#app .tier-count em,#app .item-row .ct {color:#00695d}
+#app .item-row {color:#253e50;border-color:#34637a24}
+#app .album-note {color:#aa2a45}
+#app .globe-dome {
+  background:radial-gradient(circle at 36% 25%,white,#ddf7ff 60%,#99caec);
+  box-shadow:0 0 0 3px white,0 4px 0 3px #b2d3dd,0 7px 8px #20466052,inset 1px 4px 7px #619dc944;
+}
+#app .globe-base {background:linear-gradient(#ff7160,#d01d39);border:1px solid white;box-shadow:0 3px #972032}
+#app .globe-base span {color:white}
+#app .draw-panel {
+  --edge:#9f1b34;
+  background:radial-gradient(ellipse at top,#ff6359,#df3041 58%,#be1f3d);
+  padding:18px;border:4px solid #ffafa0;
+  box-shadow:inset 0 5px 6px #fff6,inset 0 -8px 12px #a81430aa,0 6px var(--edge),0 10px 14px #002e4099;
+}
+#app .draw-panel input,#app .stepper button {
+  color:#812239;background:#fffbec;border:none;box-shadow:inset 0 4px 5px #b84e3240;
+}
+#app .draw-panel input::placeholder {color:#89605b}
+#app .stepper button {border-radius:50%;box-shadow:inset 0 -4px 5px #ffc881,0 4px #a92436}
+#app .btn-draw {
+  border:3px solid #fff2a7;border-radius:50px;
+  background:linear-gradient(#fff7b0,#ffde44 32%,#ffb919 85%,#ffcf38);
+  color:#732f1b;text-shadow:0 2px #fff7a9;
+  box-shadow:inset 0 4px 4px white,0 6px #df650c,0 10px 8px #760d2ca8;
+}
+#app .btn-draw:enabled:active,#app .stepper button:enabled:active {transform:translateY(4px);box-shadow:inset 0 3px 6px #b6531840}
+#app .draw-guidance {padding-top:8px}
+#app .lastone {
+  background:linear-gradient(118deg,#ffc134,#fff3a0 34%,#ffd24b 55%,#ffb012 88%,#ffe675);
+  border-color:#fff199;
+  box-shadow:inset 0 5px 4px #fff9, inset 0 -6px 8px #ed880a66,0 5px #cf750d,0 8px 15px #412a1955;
+}
+#app .lastone .tier-letter {background:linear-gradient(#ffd244,#ffab0c);color:#743609;text-shadow:0 1px #fff3a9;box-shadow:inset 0 3px 3px #fffa,0 3px #c77412}
+#app .lastone .tier-letter::before {content:"★ "}
+#app .lastone .globe-base {background:linear-gradient(#fff593,#ffaf00);box-shadow:0 3px #bf6406}
+#app .lastone .tier-count,#app .lastone .item-row,#app .lastone .ct {color:#662e04}
+@media(max-width:950px){
+  #app .prize-heading::before {content:"";display:block;width:170px;height:74px;background:url(./assets/toys.webp) center/contain no-repeat;margin:auto}
+  #app .prize-heading {display:block;text-align:center}
+}
+#app .remain-total strong {color:#fffbd1;text-shadow:0 1px 2px #7e1326}
+#app .tier-head {position:relative;z-index:1}
+#app .tier-letter {transform:rotate(-4deg) translateX(-5px)}
+@media(min-width:1000px) and (orientation:landscape){
+  #app .main {--prize-art:clamp(76px,5.1vw,124px)}
+  #app .tier-card {padding-block:8px 11px}
+  #app .tier-head {margin-bottom:5px}
 }
