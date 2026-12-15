@@ -215,7 +215,9 @@ test('94 ordinary prizes deplete exactly once and award one Last One to the fina
   assert.equal(ordinary.length, 94);
   const sets = ordinary.filter(row => row.tier === "C");
   assert.equal(sets.length, 7);
-  assert.ok(sets.every(row => row.item === "THIS ver（空專）1 張＋日專單封自選 1 張（先抽先選）"));
+  for (const [version, qty] of [["THIS", 3], ["THAT", 4]]) {
+    assert.equal(sets.filter(row => row.item === version + " ver（空專）1 張＋日專單封自選 1 張（先抽先選）").length, qty);
+  }
   assert.equal(bonus.length, 1);
   assert.equal(bonus[0].nick, ordinary.at(-1).nick);
   assert.equal(bonus[0].batchId, ordinary.at(-1).batchId);
@@ -693,13 +695,35 @@ test('a cached staff page logs out and requires PIN again before management beco
   assert.equal(admin.element('#admin-overlay').classList.contains('show'), true);
 });
 
-test('previous C inventory combines without restoring spent tickets', () => {
+test('split C inventory loads without restoring spent tickets', () => {
   const { api } = harness();
   const old = api.defaultState();
   delete old.remaining['C-set'];
   old.remaining['C-this'] = 1;
   old.remaining['C-that'] = 3;
-  assert.equal(api.validateState(old).remaining['C-set'], 4);
+  assert.equal(api.validateState(old).remaining['C-this'], 1);
+  assert.equal(api.validateState(old).remaining['C-that'], 3);
   old.remaining['C-this'] = 4;
   assert.throws(() => api.validateState(old));
+});
+
+test('pooled C stock preserves ticket totals and previously drawn versions', () => {
+  const { api } = harness();
+  const old = api.defaultState();
+  delete old.remaining['C-this'];
+  delete old.remaining['C-that'];
+  for (let left = 0; left <= 7; left++) {
+    old.remaining['C-set'] = left;
+    const stock = api.validateState(old).remaining;
+    assert.equal(stock['C-this'] + stock['C-that'], left);
+  }
+  api.startDraw({ count: 10, nick: '測試', silent: true });
+  const h = api.getState().history[0];
+  old.history = [{ ...h, tier:'C', itemId:'C-set', item:api.ITEMS.find(i => i.id === 'C-this').name },
+    { ...h, id:h.id+'b', tier:'C', itemId:'C-set', item:'This&That 空專（THAT VER）' }];
+  old.remaining['C-set'] = 5;
+  const state = api.validateState(old);
+  assert.equal(state.remaining['C-this'], 2);
+  assert.equal(state.remaining['C-that'], 3);
+  assert.equal(api.validateState(state).history[1].item,old.history[1].item);
 });

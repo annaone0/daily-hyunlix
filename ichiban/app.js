@@ -14,7 +14,7 @@
   const TIERS = [
     { id: "A", name: "A賞", gold: true, hero: "dior" },
     { id: "B", name: "B賞", gold: true, hero: "tamburins" },
-    { id: "C", name: "C賞", hero: "this_ver" },
+    { id: "C", name: "C賞", hero: "albums" },
     { id: "D", name: "D賞", hero: "holders" },
     { id: "E", name: "E賞", hero: "shampoo" },
     { id: "F", name: "F賞", hero: "photogray" },
@@ -25,7 +25,8 @@
   const ITEMS = [
     { id: "A-dior", tier: "A", name: "Dior 聖誕口紅 #720 刻字 Hyunlix", short: "Dior #720 刻字 Hyunlix", qty: 1, img: "dior" },
     { id: "B-tamb", tier: "B", name: "Tamburins 護手霜 CHAMO", short: "Tamburins CHAMO", qty: 1, img: "tamburins" },
-    { id: "C-set", tier: "C", name: "THIS ver（空專）1 張＋日專單封自選 1 張（先抽先選）", short: "THIS ver＋日專單封自選（先抽先選）", qty: 7, img: "this_ver" },
+    { id: "C-this", tier: "C", name: "THIS ver（空專）1 張＋日專單封自選 1 張（先抽先選）", label: "THIS ver（空專）1 張", short: "THIS ver＋日專單封自選（先抽先選）", qty: 3, img: "this_ver" },
+    { id: "C-that", tier: "C", name: "THAT ver（空專）1 張＋日專單封自選 1 張（先抽先選）", label: "THAT ver（空專）1 張", short: "THAT ver＋日專單封自選（先抽先選）", qty: 4, img: "that_ver" },
     { id: "D-dollbag", tier: "D", name: "三麗鷗蝴蝶結娃包（大耳狗／美樂蒂）", short: "蝴蝶結娃包", qty: 2, img: "dollbag" },
     { id: "D-holder", tier: "D", name: "Princess 卡套", short: "Princess 卡套", qty: 2, img: "holders" },
     { id: "D-clear", tier: "D", name: "三麗鷗透明卡套（大耳狗／美樂蒂）", short: "透明卡套", qty: 2, img: "sleeves" },
@@ -126,18 +127,22 @@
         typeof data.lastOneAwarded !== "boolean" || !validText(data.lastOneTo, 20) ||
         typeof data.proxyMode !== "boolean" || typeof data.pin !== "string" || !/^\d{4,8}$/.test(data.pin) ||
         !Array.isArray(data.history)) invalid();
-    // Combine the old 3 + 4 tickets without resetting a live pool.
     const legacyC = { "C-this": "This&That 空專（THIS VER）", "C-that": "This&That 空專（THAT VER）" };
-    const remaining = { ...data.remaining };
-    if (!Object.hasOwn(remaining, "C-set")) {
-      const a = remaining["C-this"], b = remaining["C-that"];
-      if (!Number.isInteger(a) || a < 0 || a > 3 || !Number.isInteger(b) || b < 0 || b > 4) invalid();
-      remaining["C-set"] = a + b;
-      delete remaining["C-this"];
-      delete remaining["C-that"];
-      data = { ...data, remaining, history: data.history.map(h =>
-        h && Object.hasOwn(legacyC, h.itemId) && legacyC[h.itemId] === h.item
-          ? { ...h, itemId: "C-set" } : h) };
+    // Restore split stock from the pooled release, preserving the recorded prize names.
+    if (Object.hasOwn(data.remaining, "C-set")) {
+      const { "C-set": left, ...remaining } = data.remaining;
+      if (!Number.isInteger(left) || left < 0 || left > 7 ||
+          Object.hasOwn(remaining, "C-this") || Object.hasOwn(remaining, "C-that")) invalid();
+      let usedThis = 0;
+      const history = data.history.map(h => {
+        if (h?.itemId !== "C-set") return h;
+        const itemId = h.item === legacyC["C-that"] ? "C-that" : "C-this";
+        if (itemId === "C-this") usedThis++;
+        return { ...h, itemId };
+      });
+      remaining["C-this"] = Math.max(left - 4, Math.min(left, 3 - usedThis));
+      remaining["C-that"] = left - remaining["C-this"];
+      data = { ...data, remaining, history };
     }
     const next = defaultState();
     if (Object.keys(data.remaining).length !== ITEMS.length) invalid();
@@ -157,7 +162,7 @@
           typeof h.proxy !== "boolean") invalid();
       const item = ITEM_MAP[h.itemId];
       const isLast = item.id === LAST_ONE.id;
-      if (h.tier !== item.tier || (h.item !== item.name && !(item.id === "C-set" && Object.values(legacyC).includes(h.item))) || h.spend !== (isLast ? 0 : PRICE) ||
+      if (h.tier !== item.tier || (h.item !== item.name && !(item.tier === "C" && legacyC[item.id] === h.item)) || h.spend !== (isLast ? 0 : PRICE) ||
           (h.bonus !== undefined && typeof h.bonus !== "boolean") ||
           (h.triggersLastOne !== undefined && typeof h.triggersLastOne !== "boolean")) invalid();
       if (isLast) {
@@ -421,8 +426,8 @@
         <div class="tier-body">
           <div class="tier-visual">${globeHTML(t.hero, t.id, t.gold ? "gold" : "")}</div>
           <div class="item-list">
-            ${t.id === "C" && !IS_ADMIN ? '<div class="album-note">日專可選菲封面 ×4 或辰封面 ×4</div>' : ""}
-            ${items.map((it) => `<div class="item-row"><span class="nm">${esc(it.name)}</span><span class="ct">${state.remaining[it.id]}／${it.qty}</span></div>`).join("")}
+            ${t.id === "C" && !IS_ADMIN ? '<div class="album-note">每組另含日專單封 1 張，先抽先選（菲封面 ×4／辰封面 ×4）</div>' : ""}
+            ${items.map((it) => `<div class="item-row"><span class="nm">${esc(it.label || it.name)}</span><span class="ct">${state.remaining[it.id]}／${it.qty}</span></div>`).join("")}
           </div>
         </div>
         <div class="stamp">已抽完</div>
