@@ -86,3 +86,93 @@ body[data-view="participant"] {
   #app .globe.character {--s:76px}
   #app .top {padding:0;min-height:0}
 }
+
+/* Brushed fleece, embroidered trim and padded appliqués */
+#app {
+  --pile:url("assets/fleece.webp");
+  --berry:#a63846;
+  --pine:#225748;
+  --muted:#ffebd7;
+  --gold-hi:#fff0c8;
+  background:var(--pile),radial-gradient(ellipse at top,#427863,#163f36 85%);
+  background-blend-mode:soft-light;
+}
+#app .top h1 {color:#fff2d9;text-shadow:0 2px #992f40,0 4px 1px #741d31,0 6px 8px #112f29}
+#app .participant-eyebrow {color:#ffda9d}
+#app .tier-card,#app .draw-panel {
+  --thread:#b98a668c;
+  --fabric:linear-gradient(140deg,#fff6e6,#f4dfc8);
+  background:var(--pile),var(--fabric);
+  background-blend-mode:soft-light;
+  border:1px solid #fff2d9aa;
+  border-radius:24px;
+  outline:2px dashed var(--thread);
+  outline-offset:-7px;
+  box-shadow:inset 1px 3px 5px #fff9, inset -1px -5px 8px #78432b42,0 4px 0 #10291f55,0 6px 10px #09241955;
+}
+#app .tier-card {
+  --gold:var(--berry); --gold-hi:var(--pine); --muted:#534236;
+  color:#48362d;
+  padding:12px 18px 15px;
+}
+#app .tier-letter {color:var(--berry);text-shadow:none}
+#app .tier-count,#app .tier-count em,#app .item-row .ct {color:var(--pine)}
+#app .item-row {color:#48362d;border-color:#aa82634d}
+#app .album-note {color:#8e3141}
+#app .globe-dome {
+  background:radial-gradient(#fffdf7 54%,#ead3bc);
+  box-shadow:0 0 0 3px #fff8e8,0 3px 8px #6b403558,inset 0 3px 6px #a47b5b55;
+}
+#app .globe-dome::after {display:none}
+#app .globe-base {
+  background:var(--pile),var(--berry);
+  background-blend-mode:soft-light;
+  color:#fff4da;border:1px solid #f6caa1;box-shadow:0 2px 3px #59251755;
+}
+#app .globe-base span {color:#fff4da}
+#app .draw-panel {
+  --thread:#ffd8adbf;
+  --fabric:linear-gradient(150deg,#bb4451,#8f263b);
+  padding:18px;
+}
+#app .draw-panel input,#app .stepper button {
+  background:#fff2dc;color:#712b34;border-color:#f2c09b;box-shadow:inset 0 3px 5px #72252e45;
+}
+#app .draw-panel input::placeholder {color:#89605b}
+#app .btn-draw {
+  background:var(--pile),linear-gradient(#39735d,#1d5343);
+  background-blend-mode:soft-light;
+  color:#fff4d9;border:3px solid #ffedcb;border-radius:32px;
+  outline:1.5px dashed #fff0c6ad;outline-offset:-8px;
+  box-shadow:inset 0 3px 5px #fff4,0 4px 0 #631d29,0 7px 10px #49102477;
+  text-shadow:0 2px #10362d;
+}
+#app .lastone {
+  --fabric:linear-gradient(120deg,#e9ab35,#ffe7a0 38%,#f1bc4f 68%,#ffdc80);
+  --thread:#9f6207aa;
+  --berry:#78440b; --pine:#653603;
+  border-color:#fff3b3;
+  box-shadow:inset 0 4px 7px #fff6ba,inset 0 -6px 9px #b66c2088,0 0 12px #ffce5688;
+}
+#app .lastone .tier-letter::before {content:"✦  "}
+#app .lastone .globe-base {background:#bb7916}
+#app .lastone .tier-count,#app .lastone .item-row {color:#593006}
+.reveal-stage.lastone {
+  background:radial-gradient(ellipse at top,#89530d,#422604);
+  border-color:#ffdf83;
+  box-shadow:0 0 40px #ffca5590,inset 0 0 60px #ffda6744;
+}
+@media(min-width:1000px) and (orientation:landscape){
+  #app .main {--prize-art:clamp(78px,5.5vw,130px);gap:10px}
+  #app .tier-card {padding:10px 17px 12px}
+  #app .tier-head {margin-bottom:1px}
+  #app .tier-body {gap:15px}
+}
+@media(max-width:520px){
+  #app .top h1 {font-size:clamp(16px,5vw,23px);letter-spacing:.02em;white-space:nowrap}
+  #app .top .globe.character {--s:clamp(50px,16vw,76px)}
+  #app .top .char-globe {width:17vw;min-width:0}
+  #app .top {grid-template-columns:17vw 1fr 17vw;gap:4px}
+  #app .participant-eyebrow,#app .participant-tagline {font-size:12px}
+  #app .draw-intro h2 {font-size:clamp(16px,5vw,21px)}
+}
