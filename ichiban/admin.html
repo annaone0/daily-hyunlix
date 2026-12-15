@@ -1252,6 +1252,9 @@ body[data-view="admin"] #storage-notice { margin-top:20px; }
 body[data-view="admin"] #admin-overlay { background:rgba(4,7,18,.95); }
 @media(max-width:600px) { body[data-view="admin"] { overflow:auto; } .staff-actions>* { width:100%; } }
 .globe.character .globe-base span { font-size:calc(var(--s) * .115); letter-spacing:.025em; }
+#admin-warning { padding:12px; background:#531925; color:#fff2cd; border:1px solid #edbc67; border-radius:12px; line-height:1.5; }
+#admin-warning p {margin:0 0 8px}
+#admin-overlay button:disabled {opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body data-view="admin">
@@ -1313,6 +1316,10 @@ body[data-view="admin"] #admin-overlay { background:rgba(4,7,18,.95); }
   <div class="overlay" id="admin-overlay" role="dialog" aria-modal="true" aria-label="抽獎管理後台" tabindex="-1">
     <div class="admin-box">
       <h3>抽獎後台</h3>
+      <div id="admin-warning" role="alert" hidden>
+        <p id="admin-reason"></p>
+        <button type="button" class="btn-ghost" id="btn-retry">重新整理後台</button>
+      </div>
       <div class="admin-tabs">
         <button type="button" data-tab="stats" class="on">統計</button>
         <button type="button" data-tab="hist">抽獎紀錄</button>
@@ -1390,6 +1397,6 @@ body[data-view="admin"] #admin-overlay { background:rgba(4,7,18,.95); }
   <div class="toast" id="toast" role="status"></div>
 
   <script src="./assets.js"></script>
-  <script src="./app.js?v=c-set-94-v2"></script>
+  <script src="./app.js?v=admin-lock-v3"></script>
 </body>
 </html>

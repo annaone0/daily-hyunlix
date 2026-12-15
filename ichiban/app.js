@@ -189,6 +189,12 @@
     $$("#btn-undo, #btn-reset, #btn-import, #file-import, #btn-pin-save, #toggle-proxy, #pin-old, #pin-new, #pin-new2, .mini-btn")
       .forEach((el) => { el.disabled = blocked || !IS_ADMIN || !adminUnlocked; });
     $$("#btn-csv, #btn-backup").forEach((el) => { el.disabled = !IS_ADMIN || !adminUnlocked; });
+    const warning = $("#admin-warning");
+    if (IS_ADMIN && warning) {
+      warning.hidden = !blocked;
+      $("#admin-reason").textContent = blocked ? "目前無法重置或調整庫存。" + storageMessage : "";
+      $("#btn-retry").hidden = storageFailed;
+    }
     const notice = $("#storage-notice");
     if (notice) {
       const message = !IS_ADMIN && canMutate() ? "" : storageMessage;
@@ -276,7 +282,7 @@
           return;
         }
         if (!lock) {
-          storageMessage = "另一個分頁正在操作抽獎。請關閉其他抽獎分頁，再重新整理此頁；此頁僅供查看。";
+          storageMessage = "另一個分頁正在操作抽獎。請關閉其他一番賞前台與後台分頁，再重新整理此頁。此頁僅供查看。";
           load();
           refresh();
           syncMutationControls();
@@ -1244,6 +1250,7 @@
     $$(".admin-tabs button").forEach((b) => { b.onclick = () => showAdminTab(b.dataset.tab); });
     onClick("#btn-undo", undoLast);
     onClick("#btn-reset", resetAll);
+    onClick("#btn-retry", () => window.location.reload());
     onClick("#btn-csv", exportCsv);
     onClick("#btn-backup", exportBackup);
     onClick("#btn-import", () => $("#file-import")?.click());
