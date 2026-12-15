@@ -403,6 +403,7 @@
         <div class="tier-body">
           <div class="tier-visual">${globeHTML(t.hero, t.id, t.gold ? "gold" : "")}</div>
           <div class="item-list">
+            ${t.id === "C" && !IS_ADMIN ? '<div class="album-note">日專 菲封面 ×4 ＋ 辰封面 ×4 ＋ THIS&amp;THAT（空專）</div>' : ""}
             ${items.map((it) => `<div class="item-row"><span class="nm">${esc(it.name)}</span><span class="ct">${state.remaining[it.id]}／${it.qty}</span></div>`).join("")}
           </div>
         </div>
