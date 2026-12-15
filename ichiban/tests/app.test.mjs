@@ -213,6 +213,9 @@ test('94 ordinary prizes deplete exactly once and award one Last One to the fina
   const ordinary = results.filter(result => result.tier !== 'LastOne');
   const bonus = results.filter(result => result.tier === 'LastOne');
   assert.equal(ordinary.length, 94);
+  const sets = ordinary.filter(row => row.tier === "C");
+  assert.equal(sets.length, 7);
+  assert.ok(sets.every(row => row.item === "THIS ver（空專）1 張＋日專單封自選 1 張（先抽先選）"));
   assert.equal(bonus.length, 1);
   assert.equal(bonus[0].nick, ordinary.at(-1).nick);
   assert.equal(bonus[0].batchId, ordinary.at(-1).batchId);
@@ -688,4 +691,15 @@ test('a cached staff page logs out and requires PIN again before management beco
   enterPin();
   assert.equal(admin.api.isAdminUnlocked(), true);
   assert.equal(admin.element('#admin-overlay').classList.contains('show'), true);
+});
+
+test('previous C inventory combines without restoring spent tickets', () => {
+  const { api } = harness();
+  const old = api.defaultState();
+  delete old.remaining['C-set'];
+  old.remaining['C-this'] = 1;
+  old.remaining['C-that'] = 3;
+  assert.equal(api.validateState(old).remaining['C-set'], 4);
+  old.remaining['C-this'] = 4;
+  assert.throws(() => api.validateState(old));
 });

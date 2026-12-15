@@ -14,7 +14,7 @@
   const TIERS = [
     { id: "A", name: "A賞", gold: true, hero: "dior" },
     { id: "B", name: "B賞", gold: true, hero: "tamburins" },
-    { id: "C", name: "C賞", hero: "albums" },
+    { id: "C", name: "C賞", hero: "this_ver" },
     { id: "D", name: "D賞", hero: "holders" },
     { id: "E", name: "E賞", hero: "shampoo" },
     { id: "F", name: "F賞", hero: "photogray" },
@@ -25,8 +25,7 @@
   const ITEMS = [
     { id: "A-dior", tier: "A", name: "Dior 聖誕口紅 #720 刻字 Hyunlix", short: "Dior #720 刻字 Hyunlix", qty: 1, img: "dior" },
     { id: "B-tamb", tier: "B", name: "Tamburins 護手霜 CHAMO", short: "Tamburins CHAMO", qty: 1, img: "tamburins" },
-    { id: "C-this", tier: "C", name: "This&That 空專（THIS VER）", short: "THIS VER 空專", qty: 3, img: "this_ver" },
-    { id: "C-that", tier: "C", name: "This&That 空專（THAT VER）", short: "THAT VER 空專", qty: 4, img: "that_ver" },
+    { id: "C-set", tier: "C", name: "THIS ver（空專）1 張＋日專單封自選 1 張（先抽先選）", short: "THIS ver＋日專單封自選（先抽先選）", qty: 7, img: "this_ver" },
     { id: "D-dollbag", tier: "D", name: "三麗鷗蝴蝶結娃包（大耳狗／美樂蒂）", short: "蝴蝶結娃包", qty: 2, img: "dollbag" },
     { id: "D-holder", tier: "D", name: "Princess 卡套", short: "Princess 卡套", qty: 2, img: "holders" },
     { id: "D-clear", tier: "D", name: "三麗鷗透明卡套（大耳狗／美樂蒂）", short: "透明卡套", qty: 2, img: "sleeves" },
@@ -127,6 +126,19 @@
         typeof data.lastOneAwarded !== "boolean" || !validText(data.lastOneTo, 20) ||
         typeof data.proxyMode !== "boolean" || typeof data.pin !== "string" || !/^\d{4,8}$/.test(data.pin) ||
         !Array.isArray(data.history)) invalid();
+    // Combine the old 3 + 4 tickets without resetting a live pool.
+    const legacyC = { "C-this": "This&That 空專（THIS VER）", "C-that": "This&That 空專（THAT VER）" };
+    const remaining = { ...data.remaining };
+    if (!Object.hasOwn(remaining, "C-set")) {
+      const a = remaining["C-this"], b = remaining["C-that"];
+      if (!Number.isInteger(a) || a < 0 || a > 3 || !Number.isInteger(b) || b < 0 || b > 4) invalid();
+      remaining["C-set"] = a + b;
+      delete remaining["C-this"];
+      delete remaining["C-that"];
+      data = { ...data, remaining, history: data.history.map(h =>
+        h && Object.hasOwn(legacyC, h.itemId) && legacyC[h.itemId] === h.item
+          ? { ...h, itemId: "C-set" } : h) };
+    }
     const next = defaultState();
     if (Object.keys(data.remaining).length !== ITEMS.length) invalid();
     ITEMS.forEach((it) => {
@@ -145,7 +157,7 @@
           typeof h.proxy !== "boolean") invalid();
       const item = ITEM_MAP[h.itemId];
       const isLast = item.id === LAST_ONE.id;
-      if (h.tier !== item.tier || h.item !== item.name || h.spend !== (isLast ? 0 : PRICE) ||
+      if (h.tier !== item.tier || (h.item !== item.name && !(item.id === "C-set" && Object.values(legacyC).includes(h.item))) || h.spend !== (isLast ? 0 : PRICE) ||
           (h.bonus !== undefined && typeof h.bonus !== "boolean") ||
           (h.triggersLastOne !== undefined && typeof h.triggersLastOne !== "boolean")) invalid();
       if (isLast) {
@@ -154,7 +166,7 @@
       } else if (h.bonus === true) invalid();
       seen.add(h.id);
       const record = { id: h.id, time: h.time, nick: h.nick, tier: item.tier, itemId: item.id,
-        item: item.name, proxy: h.proxy, batchId: h.batchId, spend: isLast ? 0 : PRICE };
+        item: h.item, proxy: h.proxy, batchId: h.batchId, spend: isLast ? 0 : PRICE };
       if (isLast) record.bonus = true;
       if (h.triggersLastOne === true) record.triggersLastOne = true;
       return record;
@@ -403,7 +415,7 @@
         <div class="tier-body">
           <div class="tier-visual">${globeHTML(t.hero, t.id, t.gold ? "gold" : "")}</div>
           <div class="item-list">
-            ${t.id === "C" && !IS_ADMIN ? '<div class="album-note">日專 菲封面 ×4 ＋ 辰封面 ×4 ＋ THIS&amp;THAT（空專）</div>' : ""}
+            ${t.id === "C" && !IS_ADMIN ? '<div class="album-note">日專可選菲封面 ×4 或辰封面 ×4</div>' : ""}
             ${items.map((it) => `<div class="item-row"><span class="nm">${esc(it.name)}</span><span class="ct">${state.remaining[it.id]}／${it.qty}</span></div>`).join("")}
           </div>
         </div>
