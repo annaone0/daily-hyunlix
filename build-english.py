@@ -132,9 +132,37 @@ def add_switch(html, anchor, link):
     return html.replace(anchor, link + anchor, 1)
 
 
+def language_switch(chinese, english, active):
+    def option(code, label, url):
+        if code == active:
+            return f'<span lang="{code}" aria-current="page">{label}</span>'
+        return f'<a href="{url}" lang="{code}" hreflang="{code}">{label}</a>'
+    label = 'Language' if active == 'en' else '語言切換'
+    return (
+        f'<nav class="language-switch" aria-label="{label}"><div class="language-switch__options">'
+        + option('zh-Hant', '繁中', chinese) + option('en', 'EN', english)
+        + '</div></nav>'
+    )
+
+
+def without_switch(html, legacy):
+    html = html.replace(legacy, '')
+    return re.sub(r'<nav class="language-switch"[^>]*>.*?</nav>\s*', '', html, flags=re.S)
+
+
+def with_switch(html, control, library=False):
+    if './language-switch.css' not in html:
+        html = add_switch(html, '</head>', '<link rel="stylesheet" href="./language-switch.css?v=1">\n')
+    if library:
+        anchor = '<main>'
+    else:
+        anchor = '<nav class="site-nav"'
+    return add_switch(html, anchor, control + '\n')
+
+
 def main():
-    home = (ROOT / 'index.html').read_text(encoding='utf-8')
-    library = (ROOT / 'sweet-library.html').read_text(encoding='utf-8')
+    home = without_switch((ROOT / 'index.html').read_text(encoding='utf-8'), '<a class="site-language" href="./en.html" lang="en" hreflang="en">EN</a>')
+    library = without_switch((ROOT / 'sweet-library.html').read_text(encoding='utf-8'), '<a href="./sweet-library-en.html" lang="en" hreflang="en">EN</a>')
     extra = dict(line.split('|', 1) for line in (ROOT / 'english-copy.txt').read_text(encoding='utf-8').splitlines() if line)
     HOME.update(extra)
     HOME.update({
@@ -158,9 +186,7 @@ def main():
     for article, translation in zip(news, NEWS_EN):
         article['t'] = translation
     localized_home = home[:news_start] + 'const NEWS = ' + json.dumps(news, ensure_ascii=False, indent=2) + home[news_end+2:]
-    home_switch = '<a class="site-language" href="./en.html" lang="en" hreflang="en">EN</a>'
-    en_home = translate(localized_home.replace(home_switch, ''), HOME)
-    en_home = add_switch(en_home, '</div></nav>', '<a class="site-language" href="./" hreflang="zh-Hant">Traditional Chinese</a>')
+    en_home = with_switch(translate(localized_home, HOME), language_switch('./', './en.html', 'en'))
     en_home = en_home.replace('href="./sweet-library.html"', 'href="./sweet-library-en.html"')
     en_home = en_home.replace('href="./heart-flutter.html"', 'href="./heart-flutter.html?lang=en"')
     for name in ('sweet-wall', 'dance-gallery', 'daily-tour'):
@@ -178,10 +204,9 @@ def main():
         stop['venue'] = stop['venue'].replace('台北大巨蛋 ', '')
     (ROOT / 'assets/tour-data-en.json').write_text(json.dumps(tour, ensure_ascii=False), encoding='utf8')
 
-    library_switch = '<a href="./sweet-library-en.html" lang="en" hreflang="en">EN</a>'
-    en_library = translate(library.replace(library_switch, ''), LIBRARY)
+    en_library = translate(library, LIBRARY)
     en_library = en_library.replace('href="./#sweet-library"', 'href="./en.html#sweet-library"')
-    en_library = add_switch(en_library, '</nav>', '<a href="./sweet-library.html" hreflang="zh-Hant">Traditional Chinese</a>')
+    en_library = with_switch(en_library, language_switch('./sweet-library.html', './sweet-library-en.html', 'en'), library=True)
     en_library = re.sub(r'(\d+) 部影片', lambda m: m[1] + (' video' if m[1] == '1' else ' videos'), en_library)
     en_library = re.sub(r'(?<=<h4>)[^<]*[\u3400-\u9fff][^<]*(?=</h4>)', 'Featured clip', en_library)
     en_library = re.sub(r'(?<=>)在 ([^<]+?) 看原片 ↗(?=<)', r'Watch on \1 ↗', en_library)
@@ -192,10 +217,8 @@ def main():
     assert en_library.count('data-sweet-src=') == library.count('data-sweet-src=')
     (ROOT / 'en.html').write_text(en_home, encoding='utf-8')
     (ROOT / 'sweet-library-en.html').write_text(en_library, encoding='utf-8')
-    if home_switch not in home:
-        (ROOT / 'index.html').write_text(add_switch(home, '</div></nav>', home_switch), encoding='utf-8')
-    if library_switch not in library:
-        (ROOT / 'sweet-library.html').write_text(add_switch(library, '</nav>', library_switch), encoding='utf-8')
+    (ROOT / 'index.html').write_text(with_switch(home, language_switch('./', './en.html', 'zh-Hant')), encoding='utf-8')
+    (ROOT / 'sweet-library.html').write_text(with_switch(library, language_switch('./sweet-library.html', './sweet-library-en.html', 'zh-Hant'), library=True), encoding='utf-8')
 
 
 if __name__ == '__main__':

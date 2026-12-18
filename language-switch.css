@@ -1,0 +1,35 @@
+.language-switch {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 10px;
+  font: 700 14px/1.3 system-ui, sans-serif;
+}
+.library-nav + .language-switch { margin: 12px 0 0; }
+.language-switch__options {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #946582;
+  border-radius: 999px;
+  background: #fffbff;
+  box-shadow: 0 3px 10px #704d6024;
+}
+.language-switch__options > * {
+  display: inline-grid;
+  place-items: center;
+  min-width: 54px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+}
+.language-switch__options [aria-current="page"] {
+  background: #763454;
+  color: #fff;
+}
+.language-switch__options a {
+  background: #f2dfed;
+  color: #532744;
+  text-decoration: none;
+}
+.language-switch__options a:hover { background: #e7c7dd; }
+.language-switch__options a:focus-visible { outline: 2px solid #532744; outline-offset: 3px; }
