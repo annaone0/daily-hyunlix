@@ -1,0 +1,182 @@
+.dance-gallery {
+  margin: 0 0 32px;
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid #d7d1c5;
+  background-color: #fff7fb;
+  background-image: var(--soft-face);
+  background-size: auto, 440px 440px;
+  color: #292720;
+}
+#videos + .stack-videos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(5px, 1.4vw, 16px);
+}
+#videos + .stack-videos .vidcard { min-width: 0; width: 100%; margin: 0; padding: clamp(3px, .65vw, 8px); }
+#videos + .stack-videos .vwrap { border-radius: clamp(6px, 1.4vw, 18px); }
+#videos + .stack-videos .vcap { padding: clamp(5px, 1vw, 12px); font-size: clamp(10px, 1.4vw, 15px); overflow-wrap: anywhere; }
+.dance-heading h2 { margin: 0; font-size: clamp(24px, 3vw, 34px); }
+.dance-heading p { margin: 12px 0 24px; color: #5f584c; }
+.dance-categories { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.dance-clips:not(:empty) { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; transform-origin: top; }
+.dance-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.dance-category, .dance-clips button {
+  font: inherit;
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid #928a7b;
+  background: #fffdf7;
+  color: #292720;
+  padding: 6px 12px;
+}
+.dance-category { display: grid; gap: 6px; padding: 12px; text-align: left; border-radius: 8px; }
+.dance-category, .dance-clips button {
+  border: 1px dashed #ba6b90;
+  background: #f9e7f0;
+  color: #713b55;
+  box-shadow: 0 2px 0 #c993aa66;
+}
+.dance-category span { color: inherit; font-size: .82rem; }
+.dance-category:hover, .dance-clips button:hover { background: #f4d7e6; }
+.dance-category[aria-expanded="true"] { background: #94476b; color: #fff; border-color: #fff0f7; }
+.dance-clips button { border-radius: 6px; }
+.dance-category:focus-visible, .dance-clips button:focus-visible { outline: 2px solid #743950; }
+.dance-meta { justify-content: space-between; margin: 16px 0; }
+.dance-original { color: #554134; text-decoration: underline; }
+.dance-stage { max-width: 390px; margin-inline: auto; overflow-wrap: anywhere; }
+.dance-stage iframe { display: block; width: 100%; max-width: 100%; border: 0; }
+.dance-stage iframe[src*="instagram.com"], .dance-stage iframe[src*="tiktok.com"] { height: min(530px, 75vh); min-height: 320px; }
+.sweet-library .sweet-book-toggle {
+  margin: 10px clamp(12px, 3vw, 30px) 22px;
+  border: 1px solid #864061;
+  border-radius: 14px;
+  background: #843f60;
+  color: #fff9fc;
+  box-shadow: 0 4px 0 #612844;
+}
+.sweet-library .sweet-book-toggle:hover { background: #71334f; }
+.sweet-library .sweet-book-toggle:focus-visible { outline: 2px solid #fff; outline-offset: -5px; }
+.sweet-library .sweet-book-hint { color: #fff0f7; }
+.photobook-description { margin: 0 0 18px; color: #743950; font-size: clamp(16px, 2vw, 20px); letter-spacing: .08em; }
+.paired-photo-wall {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  align-items: center;
+  gap: 0;
+  width: 100vw;
+  margin: 0 calc(50% - 50vw) 36px;
+  padding: clamp(22px, 3vw, 44px) clamp(17px, 2.2vw, 34px);
+  isolation: isolate;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #928b803d calc(25% - 1px) 25%),
+    repeating-linear-gradient(0deg, #b5afa320 0 159px, #928b803d 159px 160px),
+    #e5dfd4;
+}
+.photo-pair {
+  grid-column: span 4;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  padding: 0;
+  margin-block: -5%;
+  transform: translateY(var(--offset, 0));
+  position: relative;
+}
+.photo-pair[data-size="small"] { grid-column: span 3; }
+.photo-pair[data-size="large"] { grid-column: span 5; }
+.photo-pair.photo-pair-double { grid-column: span 6; }
+.photo-pair.photo-pair-featured { grid-column: span 5; }
+.photo-pair.photo-pair-double.photo-pair-featured { grid-column: span 8; }
+.photo-pair.photo-landscape { grid-column: span 6; }
+.photo-pair.photo-landscape img { aspect-ratio: 5 / 3; }
+.photo-print {
+  position: relative;
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 2px;
+  background: #fffdf7;
+  box-shadow: 0 3px 9px #322a2140;
+  transform: rotate(var(--angle, 0)) scale(1.06);
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+.photo-pair:focus-within { z-index: 2; }
+.photo-print:focus-visible {
+  z-index: 2;
+  transform: rotate(0) scale(1.3);
+  outline: 2px solid #743950;
+}
+@media (hover: hover) {
+  .photo-pair:hover { z-index: 2; }
+  .photo-print:hover {
+    z-index: 2;
+    transform: rotate(0) scale(1.3);
+    box-shadow: 0 12px 30px #322a2160;
+  }
+}
+.photo-pair img {
+  display: block;
+  width: 100%;
+  height: auto;
+  flex: 1 1 0;
+  min-width: 0;
+  aspect-ratio: 3 / 5;
+  object-fit: contain;
+}
+@media (max-width: 640px) {
+  .dance-categories { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .paired-photo-wall { grid-template-columns: repeat(12,minmax(0,1fr)); }
+  .photo-pair.photo-pair-double.photo-pair-featured { grid-column: span 7; }
+  .photo-print { padding: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .photo-print { transition: none; } }
+
+.heart-photo-wall {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(2px, .48vw, 6px);
+  max-width: 1100px;
+  margin: 0 auto 38px;
+  padding: clamp(12px, 3vw, 34px);
+  background: transparent;
+  isolation: isolate;
+}
+.heart-photo-row {
+  display: flex;
+  gap: clamp(2px, .48vw, 6px);
+  max-height: clamp(27px, 9vw, 112px);
+}
+.heart-photo-row:first-child { gap: 16%; }
+.heart-photo-row:nth-child(2) { gap: 7%; }
+.heart-photo-band, .heart-photo-tile {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  gap: clamp(2px, .42vw, 5px);
+}
+.heart-photo-tile .photo-print {
+  display: flex;
+  padding: 0;
+  background: transparent;
+  transform: none;
+  box-shadow: none;
+}
+.heart-photo-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.heart-photo-tile .photo-print:focus-visible {
+  transform: scale(1.35);
+  z-index: 3;
+}
+@media (hover: hover) {
+  .heart-photo-tile .photo-print:hover {
+    transform: scale(1.35);
+    z-index: 3;
+  }
+}
