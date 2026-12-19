@@ -17,6 +17,9 @@
 #videos + .stack-videos .vcap { padding: clamp(5px, 1vw, 12px); font-size: clamp(10px, 1.4vw, 15px); overflow-wrap: anywhere; }
 .dance-heading h2 { margin: 0; font-size: clamp(24px, 3vw, 34px); }
 .dance-heading p { margin: 12px 0 24px; color: #5f584c; }
+.dance-heading p:has(+ .dance-credit) { margin-bottom: 5px; }
+.dance-heading .dance-credit { margin: 0 0 18px; color: #745368; font-size: .82rem; }
+.dance-credit a { color: #793957; text-decoration: underline; text-underline-offset: 3px; }
 .dance-categories { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
 .dance-clips:not(:empty) { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; transform-origin: top; }
 .dance-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }

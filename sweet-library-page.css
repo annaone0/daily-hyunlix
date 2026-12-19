@@ -14,6 +14,9 @@
 .library-kicker { color: #456576; font-size: .8rem; letter-spacing: .18em; }
 .library-hero p { max-width: 26em; }
 .library-hero img { display: block; width: 100%; max-height: 490px; object-fit: contain; }
+.library-artwork { margin: 0; min-width: 0; }
+.library-artwork figcaption { margin-top: 8px; text-align: center; color: #456576; font-size: .8rem; }
+.library-artwork figcaption a { text-underline-offset: 3px; }
 .library-jump { padding: 0 18px; border: 1px solid #507a86; background: #eff7f7; }
 .library-page .sweet-library { border: 1px solid #aac4ca; border-radius: 0; box-shadow: none; background: #fcfcf7; color: #264755; scroll-margin-top: 20px; }
 .library-page .sweet-book-toggle { background: #deedf0; color: #234753; border-color: #aac4ca; }

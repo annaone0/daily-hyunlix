@@ -6,6 +6,8 @@ import re
 ROOT = Path(__file__).resolve().parent
 
 HOME = {
+    '感謝<a href="https://www.threads.com/@sandwich320_915_208" target="_blank" rel="noopener noreferrer">三明治醬</a>整理':
+        'Thanks to <a href="https://www.threads.com/@sandwich320_915_208" target="_blank" rel="noopener noreferrer">Sandwich-chan</a> for compiling these clips.',
     '網站主題導覽':'Main navigation', '跳至主要內容':'Skip to content',
     '辰菲檔案 · 聖誕小卡':'Hyunjin & Felix · Christmas Photocards',
     '辰菲檔案':'Profiles', '辰菲熱度':'Fan Stats', '聖誕應援':'Christmas Event',
@@ -72,6 +74,7 @@ HOME = {
 }
 
 LIBRARY = {
+    '繪師：Jay':'Illustration by Jay',
     '糖點圖書館':'Hyunlix Library', '篇章索引':'Chapter Index',
     '回到 Daily Hyunlix':'Back to Daily Hyunlix',
     '從練習生時期到 2026，把每一段心動收進書頁。':'From their trainee days to 2026, a collection of moments that made our hearts flutter.',
